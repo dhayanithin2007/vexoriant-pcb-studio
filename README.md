@@ -4,6 +4,12 @@
 
 VEXORIANT PCB Studio is a web-based PCB design workspace for engineering students and professional electronics designers.
 
+## Live website
+
+**Open VEXORIANT PCB Studio:** https://vexoriant-pcb-studio.vercel.app
+
+The website is deployed on Vercel. Updates pushed to the `main` branch are automatically deployed.
+
 ## V1 included
 - Responsive product landing page and workspace dashboard
 - Project creation, rename, duplicate and delete (browser-local demo storage)
@@ -23,7 +29,7 @@ VEXORIANT PCB Studio is a web-based PCB design workspace for engineering student
 Without Supabase credentials, the interface runs in local demo mode. Project data is stored in the browser and is not synced between devices. This scaffold does not yet include a production PCB schematic/layout engine, ERC/DRC, or manufacturing-ready Gerber generation. Those are planned for later releases and must be powered by a real EDA engine such as KiCad.
 
 ## Deployment
-Deploy the repository to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
+This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
 ## Roadmap
 V1 workspace foundation → V2 schematic editor → V3 PCB layout/routing → V4 3D board viewer → V5 ERC/DRC and verified fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
