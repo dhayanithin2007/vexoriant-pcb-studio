@@ -45,7 +45,7 @@ export default function DesignEditor({projectName,onBack}:{projectName:string;on
  const [loaded,setLoaded]=useState(false);
  const [savedAt,setSavedAt]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
- const storageKey="vex-pcb-design-"+encodeURIComponent(projectName);
+ const storageKey="vex-v7-design-"+encodeURIComponent(projectName);
  const counts=useMemo(()=>catalog.map(c=>({...c,count:parts.filter(p=>p.kind===c.kind).length})),[parts]);
  const libraryCategories=useMemo(()=>["All",...Array.from(new Set(catalog.map(c=>c.category)))],[]);
  const filteredCatalog=useMemo(()=>counts.filter(c=>(libraryCategory==="All"||c.category===libraryCategory)&&c.kind.toLowerCase().includes(librarySearch.toLowerCase())),[counts,libraryCategory,librarySearch]);
