@@ -25,7 +25,8 @@ export default function DesignEditor({projectName,onBack,onOpen3D,onOpenSchemati
  const [vias,setVias]=useState<Via[]>([]);
  const [selected,setSelected]=useState<number|null>(null);
  const [selectedTrack,setSelectedTrack]=useState<number|null>(null);
- const [dragPartId,setDragPartId]=useState<number|null>(null);\n const dragPartRef=useRef<number|null>(null);
+ const [dragPartId,setDragPartId]=useState<number|null>(null);
+ const dragPartRef=useRef<number|null>(null);
  const [dragWireId,setDragWireId]=useState<number|null>(null);
  const wireDragRef=useRef<{pointerId:number;startX:number;startY:number;offsetX:number;offsetY:number}|null>(null);
  const [camera,setCamera]=useState({x:0,y:0,zoom:1});
