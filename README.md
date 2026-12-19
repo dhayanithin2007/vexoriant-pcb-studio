@@ -18,6 +18,16 @@ The website is deployed on Vercel. Updates pushed to the `main` branch are autom
 
 V5 does not provide electrical net connectivity, ERC/DRC, autorouting, circuit simulation, native EDA interchange, Gerber/drill generation or manufacturing validation. Its preflight checks are metadata checks only.
 
+## V7 persistent PCB design workspace
+- Automatically saves the active visual PCB draft in the current browser, separately for each project name.
+- Restores saved components, traces, vias, board dimensions and active copper layer when the same project is reopened in that browser.
+- Imports and exports editable VEXORIANT JSON design drafts for local backup and transfer.
+- Rotates a selected component in 90-degree steps.
+- Enables or disables 10-unit canvas grid snapping.
+- Keeps the existing Top/Bottom copper layers, visual routing, vias and component catalogue.
+
+V7 improves project continuity and editing convenience. Autosaves are browser-local and are not cloud-synchronised. Imported JSON should be reviewed. This remains a visual prototype: no electrical net connectivity, ERC/DRC, autorouting, circuit simulation, Gerber/drill generation or manufacturing validation is included. Do not manufacture from these drafts.
+
 ## V6 interactive PCB Academy
 - Four guided modules: PCB fundamentals, schematic reading, placement/routing, and design review/fabrication handoff.
 - Each module includes a knowledge-check quiz with immediate feedback.
@@ -77,7 +87,7 @@ Without Supabase credentials, the interface runs in local demo mode. Project dat
 This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
 ## Roadmap
-V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 interactive 3D board viewer → V5 project snapshots and JSON handoff tools → V6 interactive PCB Academy → future releases: real EDA engine, electrical connectivity, ERC/DRC, simulation, collaboration and manufacturing integrations.
+V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 interactive 3D board viewer → V5 project snapshots and JSON handoff tools → V6 interactive PCB Academy → V7 persistent design workspace → future releases: real EDA engine, electrical connectivity, ERC/DRC, simulation, collaboration and manufacturing integrations.
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
