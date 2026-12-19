@@ -52,3 +52,5 @@
 .visualizer-controls>p{margin-top:auto;padding:10px;border-radius:8px;background:#172a2e;color:#8da9a2;font-size:9px;line-height:1.6}
 @media(max-width:900px){.visualizer-layout{grid-template-columns:1fr}.visualizer-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visualizer-controls h3,.visualizer-divider,.visualizer-controls>p{grid-column:1/-1}.visualizer-controls>p{margin-top:5px}}
 @media(max-width:600px){.visualizer-canvas{height:380px}.visualizer-controls{display:flex}.visualizer-head .secondary-btn{font-size:10px;padding:8px}.visualizer-title{order:3;flex-basis:100%}}
+
+.v7-save-state{display:flex;align-items:center;gap:5px;color:#8de0c0;font-size:10px;margin-top:2px}
