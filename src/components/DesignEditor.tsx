@@ -29,6 +29,7 @@ export default function DesignEditor({projectName,onBack}:{projectName:string;on
  const [camera,setCamera]=useState({x:0,y:0,zoom:1});
  const [spaceDown,setSpaceDown]=useState(false);
  const panRef=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
+ const didPanRef=useRef(false);
  const [routeStart,setRouteStart]=useState<{x:number;y:number}|null>(null);
  const [layer,setLayer]=useState<Layer>("Top");
  const [trackWidth,setTrackWidth]=useState(0.3);
@@ -56,7 +57,7 @@ export default function DesignEditor({projectName,onBack}:{projectName:string;on
  function point(e:{clientX:number;clientY:number;currentTarget:SVGSVGElement}){const r=e.currentTarget.getBoundingClientRect();const sx=(e.clientX-r.left)*1000/r.width;const sy=(e.clientY-r.top)*650/r.height;const rawX=(sx-camera.x)/camera.zoom;const rawY=(sy-camera.y)/camera.zoom;const step=snap?10:1;return {x:Math.round(rawX/step)*step,y:Math.round(rawY/step)*step};}
  function zoomAt(e:React.WheelEvent<SVGSVGElement>){e.preventDefault();const r=e.currentTarget.getBoundingClientRect();const sx=(e.clientX-r.left)*1000/r.width,sy=(e.clientY-r.top)*650/r.height;const next=Math.max(.25,Math.min(3,camera.zoom*(e.deltaY<0?1.12:.89)));const worldX=(sx-camera.x)/camera.zoom,worldY=(sy-camera.y)/camera.zoom;setCamera({zoom:next,x:sx-worldX*next,y:sy-worldY*next});}
  function startPan(e:React.PointerEvent<SVGSVGElement>){if(e.button===1||spaceDown||(!(e.target as Element).closest?.("[data-pcb-part]")&&tool!=="route"&&tool!=="via"&&tool!=="wire")){e.preventDefault();panRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,originX:camera.x,originY:camera.y};e.currentTarget.setPointerCapture(e.pointerId);}}
- function moveCanvas(e:React.PointerEvent<SVGSVGElement>){if(panRef.current?.pointerId===e.pointerId){const r=e.currentTarget.getBoundingClientRect();setCamera(v=>({...v,x:panRef.current!.originX+(e.clientX-panRef.current!.startX)*1000/r.width,y:panRef.current!.originY+(e.clientY-panRef.current!.startY)*650/r.height}));return;}if(dragPartId!==null){const p=point(e);setParts(v=>v.map(part=>part.id===dragPartId?{...part,...p}:part));}}
+ function moveCanvas(e:React.PointerEvent<SVGSVGElement>){if(panRef.current?.pointerId===e.pointerId){const dx=e.clientX-panRef.current.startX,dy=e.clientY-panRef.current.startY;if(Math.abs(dx)+Math.abs(dy)>3)didPanRef.current=true;const r=e.currentTarget.getBoundingClientRect();setCamera(v=>({...v,x:panRef.current!.originX+dx*1000/r.width,y:panRef.current!.originY+dy*650/r.height}));return;}if(dragPartId!==null){const p=point(e);setParts(v=>v.map(part=>part.id===dragPartId?{...part,...p}:part));}}
  function endCanvas(e:React.PointerEvent<SVGSVGElement>){if(panRef.current?.pointerId===e.pointerId)panRef.current=null;setDragPartId(null);}
  function canvasClick(e:React.MouseEvent<SVGSVGElement>){
   const p=point(e);
