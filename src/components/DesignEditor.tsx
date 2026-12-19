@@ -60,6 +60,7 @@ export default function DesignEditor({projectName,onBack}:{projectName:string;on
  function moveCanvas(e:React.PointerEvent<SVGSVGElement>){if(panRef.current?.pointerId===e.pointerId){const dx=e.clientX-panRef.current.startX,dy=e.clientY-panRef.current.startY;if(Math.abs(dx)+Math.abs(dy)>3)didPanRef.current=true;const r=e.currentTarget.getBoundingClientRect();setCamera(v=>({...v,x:panRef.current!.originX+dx*1000/r.width,y:panRef.current!.originY+dy*650/r.height}));return;}if(dragPartId!==null){const p=point(e);setParts(v=>v.map(part=>part.id===dragPartId?{...part,...p}:part));}}
  function endCanvas(e:React.PointerEvent<SVGSVGElement>){if(panRef.current?.pointerId===e.pointerId)panRef.current=null;setDragPartId(null);}
  function canvasClick(e:React.MouseEvent<SVGSVGElement>){
+  if(didPanRef.current){didPanRef.current=false;return;}
   const p=point(e);
   if(tool==="place"){const c=catalog.find(x=>x.kind===kind)!;const id=Date.now()+Math.floor(Math.random()*1000);const ref=c.prefix+(parts.filter(x=>x.kind===kind).length+1);const defaultValue=c.defaultValue;setParts(v=>[...v,{id,kind,ref,value:defaultValue,...p,rotation:0}]);setSelected(id);setMessage(ref+" placed on the board.");}
   else if(tool==="route"){if(!routeStart){setRouteStart(p);setMessage("Route start set on "+layer+" copper. Click the destination.");}else{setTracks(v=>[...v,{id:Date.now(),x1:routeStart.x,y1:routeStart.y,x2:p.x,y2:p.y,layer,width:trackWidth}]);setRouteStart(null);setMessage(layer+" copper trace added. Visual draft only; no net connectivity checking.");}}
