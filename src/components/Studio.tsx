@@ -5,6 +5,7 @@ import { components, lessons, starterProjects, type Project } from "@/lib/data";
 import DesignEditor from "@/components/DesignEditor";
 import SchematicEditor from "@/components/SchematicEditor";
 import Visualizer3D from "@/components/Visualizer3D";
+import ReleaseHub from "@/components/ReleaseHub";
 
 const initialProjects: Project[] = [
  {id:"p1",name:"Smart Energy Meter",type:"IoT · 2-layer PCB",updatedAt:"Edited today",status:"In progress"},
@@ -12,7 +13,7 @@ const initialProjects: Project[] = [
 ];
 const nav = [
  {label:"Overview",icon:LayoutDashboard},{label:"My Projects",icon:FolderKanban},
- {label:"Components",icon:Cpu},{label:"PCB Academy",icon:GraduationCap}
+ {label:"Components",icon:Cpu},{label:"PCB Academy",icon:GraduationCap},{label:"V5 + V6",icon:ShieldCheck}
 ];
 export default function Studio() {
  const [section,setSection] = useState("Overview");
@@ -50,7 +51,7 @@ export default function Studio() {
    <div className="workspace-label">TOOLS</div>
    <button className="nav-item" onClick={()=>{setSection("Schematic Editor");setMobileNav(false);}}><Activity size={18}/>Schematic editor <span className="soon">NEW</span></button>
    <button className="nav-item" onClick={()=>setNotice("PCB layout and routing are planned for V3.")}><CircuitBoard size={18}/>PCB layout <span className="soon">V3</span></button>
-   <button className="nav-item" onClick={()=>{setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">V4</span></button>
+   <button className="nav-item" onClick={()=>{setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">V4</span></button>\n   <button className="nav-item" onClick={()=>{setSection("V5 + V6");setMobileNav(false);}}><ShieldCheck size={18}/>V5 + V6 <span className="soon">NEW</span></button>
    <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><strong>Need a hand?</strong><p>Explore the Academy to build your PCB skills.</p><button onClick={()=>setSection("PCB Academy")}>Explore lessons <ArrowUpRight size={14}/></button></div><div className="profile"><div className="avatar">V</div><div><strong>VEXORIANT User</strong><span>Local demo workspace</span></div><Settings2 size={17}/></div></div>
   </aside>
   {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
@@ -72,8 +73,8 @@ export default function Studio() {
     {section==="PCB Academy"&&<><div className="page-heading"><div><div className="eyebrow">LEARN BY BUILDING</div><h1>PCB Academy</h1><p className="subheading">Build strong fundamentals before you route your first board.</p></div><div className="academy-badge"><GraduationCap size={18}/> Student & Pro tracks</div></div><div className="academy-hero"><div><span className="hero-tag"><BookOpen size={13}/> LEARNING HUB</span><h2>Good hardware starts<br/>with <em>good fundamentals.</em></h2><p>Practical learning paths for electronics students, makers and working engineers.</p></div><div className="academy-orbit"><div className="orbit-ring"/><div className="orbit-core"><CircuitBoard size={42}/></div><span className="orbit-node n1">R</span><span className="orbit-node n2">C</span><span className="orbit-node n3">U</span></div></div><div className="lesson-grid">{lessons.map((l,i)=><div className="lesson-card" key={l.title}><div className="lesson-top"><span className="lesson-number">0{i+1}</span><span className="mini-label">{l.level}</span></div><h3>{l.title}</h3><p>{l.description}</p><div className="lesson-foot"><span><BookOpen size={14}/>{l.time}</span><button onClick={()=>setNotice(`“${l.title}” lesson content is being prepared for the Academy release.`)}>Explore lesson <ArrowUpRight size={14}/></button></div></div>)}</div></>}
     {section==="Design Editor"&&activeProject&&<DesignEditor projectName={activeProject.name} onBack={()=>setSection("My Projects")}/>}
     {section==="Schematic Editor"&&<SchematicEditor projectName={activeProject?.name||"New Circuit"} onBack={()=>setSection("My Projects")}/> }
-    {section==="3D Visualizer"&&<Visualizer3D projectName={activeProject?.name||"VEXORIANT Demo Board"} onBack={()=>setSection("My Projects")}/> }
-    <footer>© 2026 VEXORIANT · Beyond Imagination. Into Innovation. <span>PCB Studio V4 · Preview</span></footer>
+    {section==="3D Visualizer"&&<Visualizer3D projectName={activeProject?.name||"VEXORIANT Demo Board"} onBack={()=>setSection("My Projects")}/> }\n    {section==="V5 + V6"&&<ReleaseHub/>}
+    <footer>© 2026 VEXORIANT · Beyond Imagination. Into Innovation. <span>PCB Studio V6 · Preview</span></footer>
    </div>
   </section>
   {showNew&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowNew(false)}}><div className="modal"><div className="modal-head"><div><span className="eyebrow">NEW WORKSPACE</span><h2>Create a project</h2></div><button className="icon-btn" onClick={()=>setShowNew(false)}><X size={19}/></button></div><p>Give your electronics idea a name. You can organise its design details as the editor modules arrive.</p><label className="modal-label">Project name<input autoFocus placeholder="e.g. Smart irrigation controller" value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&newName.trim()&&createProject(newName.trim())}/></label><div className="modal-actions"><button className="secondary-btn" onClick={()=>setShowNew(false)}>Cancel</button><button className="primary-btn" disabled={!newName.trim()} onClick={()=>createProject(newName.trim())}><FilePlus2 size={16}/> Create project</button></div></div></div>}
