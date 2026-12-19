@@ -10,6 +10,17 @@ VEXORIANT PCB Studio is a web-based PCB design workspace for engineering student
 
 The website is deployed on Vercel. Updates pushed to the `main` branch are automatically deployed.
 
+## V3 multi-layer PCB layout and routing workspace
+- Configure board dimensions in millimetres.
+- Place and inspect visual PCB components on the board canvas.
+- Route visual copper segments on separate Top and Bottom layers.
+- Choose a track-width preset and switch the active copper layer.
+- Add through-via markers to represent layer transitions.
+- Show or hide the inactive copper layer, select/remove traces and components, and undo the latest item.
+- Export a versioned V3 JSON design draft.
+
+V3 is an interactive multi-layer layout prototype. Tracks are visual segments and are not connected to schematic nets. Vias are visual markers only. There is no electrical connectivity engine, autorouter, netlist integration, DRC/ERC, impedance calculation, KiCad/LibrePCB integration, or manufacturing-ready Gerber/drill export. Do not use these draft exports to fabricate a board.
+
 ## V2 interactive schematic editor
 - Open the Schematic editor from the left Tools navigation.
 - Place common symbols: resistors, capacitors, LEDs, diodes, NPN transistors, op-amps, DC supplies and ground.
@@ -19,7 +30,7 @@ The website is deployed on Vercel. Updates pushed to the `main` branch are autom
 
 V2 is an interactive schematic-drafting prototype. It does not yet create a standards-compliant KiCad schematic or netlist, run circuit simulation, perform ERC, or verify electrical connectivity. JSON export is a project draft, not an EDA interchange or manufacturing file.
 
-## V1.1 interactive layout editor
+## V1.1 initial visual layout editor
 - Open a project to enter the interactive PCB layout workspace
 - Place visual component footprints (resistors, capacitors, LEDs, ICs, connectors and MOSFETs)
 - Draw visual copper-trace segments, select and remove placed components
@@ -50,7 +61,7 @@ Without Supabase credentials, the interface runs in local demo mode. Project dat
 This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
 ## Roadmap
-V1 workspace foundation → V1.1 interactive visual layout prototype → V2 interactive schematic drafting prototype → V3 verified PCB layout/routing → V4 3D board viewer → V5 ERC/DRC and verified fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
+V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 3D board viewer → V5 electrical connectivity, ERC/DRC and validated fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
