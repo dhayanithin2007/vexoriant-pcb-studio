@@ -1,188 +1,112 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Box, Eye, EyeOff, RotateCcw, Layers3, Cpu, Route } from "lucide-react";
+import { ArrowLeft, Box, Eye, EyeOff, RotateCcw, Layers3, Cpu, Route, CircleDot } from "lucide-react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
-type Props = { projectName: string; onBack: () => void };
+type Part={id:number;kind:string;ref:string;value?:string;x:number;y:number;rotation:number};
+type Track={id:number;x1:number;y1:number;x2:number;y2:number;layer:"Top"|"Bottom";width:number};
+type Via={id:number;x:number;y:number};
+type Wire={id:number;from:number;to:number;offsetX?:number;offsetY?:number};
+type Design={project?:string;board?:{widthMm?:number;heightMm?:number;layers?:number};components?:Part[];traces?:Track[];vias?:Via[];wires?:Wire[]};
+type Props={projectName:string;onBack:()=>void};
 
-export default function Visualizer3D({ projectName, onBack }: Props) {
-  const host = useRef<HTMLDivElement>(null);
-  const [topCopper, setTopCopper] = useState(true);
-  const [bottomCopper, setBottomCopper] = useState(true);
-  const [components, setComponents] = useState(true);
-  const [traces, setTraces] = useState(true);
-  const [resetKey, setResetKey] = useState(0);
+export default function Visualizer3D({projectName,onBack}:Props){
+ const host=useRef<HTMLDivElement>(null);
+ const [design,setDesign]=useState<Design|null>(null);
+ const [topCopper,setTopCopper]=useState(true);
+ const [bottomCopper,setBottomCopper]=useState(true);
+ const [components,setComponents]=useState(true);
+ const [traces,setTraces]=useState(true);
+ const [resetKey,setResetKey]=useState(0);
+ const storageKey="vex-v7-design-"+encodeURIComponent(projectName);
+ useEffect(()=>{try{const raw=localStorage.getItem(storageKey);setDesign(raw?JSON.parse(raw) as Design:null);}catch{setDesign(null);}},[storageKey]);
 
-  useEffect(() => {
-    const root = host.current;
-    if (!root) return;
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#0b1720");
-    const camera = new THREE.PerspectiveCamera(42, root.clientWidth / Math.max(root.clientHeight, 1), 0.1, 1000);
-    camera.position.set(145, 135, 175);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(root.clientWidth, root.clientHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    root.replaceChildren(renderer.domElement);
+ useEffect(()=>{
+  const root=host.current;if(!root)return;
+  const data=design||{};
+  const width=Math.max(20,Math.min(300,Number(data.board?.widthMm)||100))*1.6;
+  const height=Math.max(20,Math.min(300,Number(data.board?.heightMm)||65))*1.6;
+  const mapX=(x:number)=>(x-500)/840*width;
+  const mapZ=(y:number)=>(y-325)/540*height;
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#091522");
+  const camera=new THREE.PerspectiveCamera(42,root.clientWidth/Math.max(root.clientHeight,1),.1,1500);
+  camera.position.set(width*1.05,height*1.25,width*1.25);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(root.clientWidth,root.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  root.replaceChildren(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,0,0);controls.minDistance=Math.min(width,height)*.65;controls.maxDistance=Math.max(width,height)*5;controls.maxPolarAngle=Math.PI*.48;
+  scene.add(new THREE.AmbientLight(0xffffff,1.15));
+  const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(width,height*2,height);key.castShadow=true;scene.add(key);
+  const fill=new THREE.PointLight(0x65d9b4,Math.max(width,height)*1.2,Math.max(width,height)*5);fill.position.set(-width,height,-height);scene.add(fill);
+  const boardMat=new THREE.MeshStandardMaterial({color:"#17634f",roughness:.7,metalness:.12});
+  const board=new THREE.Mesh(new THREE.BoxGeometry(width,2.4,height),boardMat);board.receiveShadow=true;board.castShadow=true;scene.add(board);
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width+.3,2.6,height+.3)),new THREE.LineBasicMaterial({color:"#a5e5ca"}));scene.add(edge);
+  const grid=new THREE.GridHelper(Math.max(width,height),Math.max(10,Math.round(Math.max(width,height)/5)),0x4f9d85,0x347965);grid.position.y=1.22;
+  const gridMats=Array.isArray(grid.material)?grid.material:[grid.material];gridMats.forEach(m=>{m.transparent=true;m.opacity=.13;});scene.add(grid);
+  const gold=new THREE.MeshStandardMaterial({color:"#e7bd69",metalness:.72,roughness:.3});
+  const silver=new THREE.MeshStandardMaterial({color:"#c4d4d2",metalness:.82,roughness:.24});
+  const dark=new THREE.MeshStandardMaterial({color:"#17252b",roughness:.48,metalness:.18});
+  const viaMat=new THREE.MeshStandardMaterial({color:"#f0d18b",metalness:.72,roughness:.25});
+  const topMat=new THREE.MeshStandardMaterial({color:"#e8b65f",metalness:.58,roughness:.35});
+  const bottomMat=new THREE.MeshStandardMaterial({color:"#72b4f0",metalness:.48,roughness:.38});
+  const holeX=width/2-5,holeZ=height/2-5;
+  [[-holeX,-holeZ],[holeX,-holeZ],[-holeX,holeZ],[holeX,holeZ]].forEach(([x,z])=>{
+   const ring=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,2.8,24),gold);ring.position.set(x,0,z);scene.add(ring);
+   const bore=new THREE.Mesh(new THREE.CylinderGeometry(1,1,3,20),dark);bore.position.set(x,0,z);scene.add(bore);
+  });
+  const addTrace=(x1:number,z1:number,x2:number,z2:number,material:THREE.Material,radius:number,y:number)=>{
+   const points=[new THREE.Vector3(x1,y,z1),new THREE.Vector3((x1+x2)/2,y,z1),new THREE.Vector3((x1+x2)/2,y,z2),new THREE.Vector3(x2,y,z2)];
+   const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,24,Math.max(.25,radius),8,false),material);mesh.castShadow=true;scene.add(mesh);
+  };
+  const allTracks=data.traces||[];
+  if(traces){
+   allTracks.forEach(t=>{if(t.layer==="Top"&&topCopper)addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),topMat,Math.max(.35,t.width*1.6),1.45);if(t.layer==="Bottom"&&bottomCopper)addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),bottomMat,Math.max(.35,t.width*1.6),-1.45);});
+  }
+  (data.vias||[]).forEach(v=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.4,18),viaMat);mesh.position.set(mapX(v.x),0,mapZ(v.y));scene.add(mesh);});
+  const partMap=new Map<number,Part>();
+  (data.components||[]).forEach(p=>partMap.set(p.id,p));
+  if(components){
+   (data.components||[]).forEach(p=>{
+    const x=mapX(p.x),z=mapZ(p.y);
+    const isLed=/LED/i.test(p.kind),isConnector=/connector|header|terminal|USB|jack|battery/i.test(p.kind),isRound=/capacitor|inductor|buzzer|motor|crystal/i.test(p.kind);
+    const w=Math.max(3,(/ESP|Arduino|Raspberry|STM32/i.test(p.kind)?12:/IC|Timer|Op-Amp|Regulator|Driver/i.test(p.kind)?10:7));
+    const d=Math.max(3,(/ESP|Arduino|Raspberry|STM32/i.test(p.kind)?9:6));
+    const h=isLed?5:isConnector?4:isRound?5:3.6;
+    const body=new THREE.Mesh(isLed?new THREE.CylinderGeometry(2.6,2.6,h,24):isRound?new THREE.CylinderGeometry(2.6,2.6,h,24):new THREE.BoxGeometry(w,h,d),isLed?new THREE.MeshStandardMaterial({color:"#71e8bd",emissive:"#145b45",emissiveIntensity:.55}):dark);
+    body.position.set(x,1.2+h/2,z);body.rotation.y=-(p.rotation||0)*Math.PI/180;body.castShadow=true;scene.add(body);
+    if(!isLed&&!isRound){
+     [-1,1].forEach(side=>{const pad=new THREE.Mesh(new THREE.BoxGeometry(2,.7,d+1),silver);pad.position.set(x+side*(w/2+1),1.65,z);scene.add(pad);});
+     if(isConnector){for(let i=0;i<4;i++){const pin=new THREE.Mesh(new THREE.BoxGeometry(1,.7,1),gold);pin.position.set(x-w*.3+i*w*.2,1.5,z+d/2+1);scene.add(pin);}}
+    }else if(isRound){const pad1=new THREE.Mesh(new THREE.BoxGeometry(1,.7,3),silver);pad1.position.set(x-2,1.6,z);scene.add(pad1);const pad2=pad1.clone();pad2.position.x=x+2;scene.add(pad2);}
+   });
+  }
+  // The editor's component-to-component visual links are also shown in the 3D preview.
+  if(traces&&data.wires?.length){const wireMat=new THREE.MeshStandardMaterial({color:"#79e7ce",metalness:.4,roughness:.3});data.wires.forEach(w=>{const a=partMap.get(w.from),b=partMap.get(w.to);if(!a||!b)return;addTrace(mapX(a.x),mapZ(a.y),mapX(b.x),mapZ(b.y),wireMat,.42,2.1);});}
+  const resize=()=>{const w=Math.max(root.clientWidth,1),h=Math.max(root.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+  const observer=new ResizeObserver(resize);observer.observe(root);
+  let frame=0;const animate=()=>{frame=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+  return ()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.LineSegments){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
+ },[design,topCopper,bottomCopper,components,traces,resetKey]);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.target.set(0, 0, 0);
-    controls.minDistance = 90;
-    controls.maxDistance = 360;
-    controls.maxPolarAngle = Math.PI * 0.48;
-
-    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-    keyLight.position.set(90, 150, 80);
-    keyLight.castShadow = true;
-    scene.add(keyLight);
-    const fillLight = new THREE.PointLight(0x65d9b4, 90, 260);
-    fillLight.position.set(-90, 70, -70);
-    scene.add(fillLight);
-
-    const boardMat = new THREE.MeshStandardMaterial({ color: "#17634f", roughness: 0.72, metalness: 0.12 });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(160, 3, 100), boardMat);
-    board.receiveShadow = true;
-    board.castShadow = true;
-    scene.add(board);
-
-    const grid = new THREE.GridHelper(160, 32, 0x4f9d85, 0x347965);
-    grid.position.y = 1.56;
-    const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
-    gridMaterials.forEach(m => { m.transparent = true; m.opacity = 0.16; });
-    scene.add(grid);
-
-    const gold = new THREE.MeshStandardMaterial({ color: "#e7bd69", metalness: 0.72, roughness: 0.3 });
-    const silver = new THREE.MeshStandardMaterial({ color: "#c4d4d2", metalness: 0.82, roughness: 0.24 });
-    const dark = new THREE.MeshStandardMaterial({ color: "#17252b", roughness: 0.48, metalness: 0.18 });
-    const white = new THREE.MeshStandardMaterial({ color: "#e3eee8", roughness: 0.65 });
-    const viaMat = new THREE.MeshStandardMaterial({ color: "#f0d18b", metalness: 0.72, roughness: 0.25 });
-
-    // Four mounting holes and plated through-vias.
-    const holePositions: [number, number][] = [[-70,-40],[70,-40],[-70,40],[70,40]];
-    holePositions.forEach(([x,z]) => {
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(5,5,3.4,32), gold);
-      ring.position.set(x, 0, z); scene.add(ring);
-      const bore = new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,3.8,24), dark);
-      bore.position.set(x, 0, z); scene.add(bore);
-    });
-
-    if (topCopper || bottomCopper) {
-      const addTrack = (points: THREE.Vector3[], material: THREE.Material, radius = 0.8) => {
-        const curve = new THREE.CatmullRomCurve3(points);
-        const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, radius, 8, false), material);
-        mesh.castShadow = true; scene.add(mesh);
-      };
-      if (topCopper) {
-        const top = new THREE.MeshStandardMaterial({ color: "#e8b65f", metalness: 0.58, roughness: 0.35 });
-        addTrack([new THREE.Vector3(-55,2.1,-25),new THREE.Vector3(-30,2.1,-25),new THREE.Vector3(-12,2.1,-8),new THREE.Vector3(28,2.1,-8),new THREE.Vector3(48,2.1,12)],top,1.05);
-        addTrack([new THREE.Vector3(-52,2.1,22),new THREE.Vector3(-25,2.1,22),new THREE.Vector3(-10,2.1,8),new THREE.Vector3(12,2.1,8),new THREE.Vector3(32,2.1,30)],top,0.85);
-        addTrack([new THREE.Vector3(12,2.1,-38),new THREE.Vector3(12,2.1,-22),new THREE.Vector3(28,2.1,-8)],top,0.7);
-      }
-      if (bottomCopper) {
-        const bottom = new THREE.MeshStandardMaterial({ color: "#72b4f0", metalness: 0.48, roughness: 0.38 });
-        addTrack([new THREE.Vector3(-60,-2.1,0),new THREE.Vector3(-35,-2.1,0),new THREE.Vector3(-20,-2.1,15),new THREE.Vector3(20,-2.1,15),new THREE.Vector3(55,-2.1,-15)],bottom,0.9);
-        addTrack([new THREE.Vector3(-35,-2.1,-35),new THREE.Vector3(-15,-2.1,-35),new THREE.Vector3(0,-2.1,-20),new THREE.Vector3(42,-2.1,-20)],bottom,0.75);
-      }
-    }
-
-    // Demo through-vias.
-    [[-35,-25],[12,8],[48,12],[-20,15]].forEach(([x,z]) => {
-      const via = new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,5.2,20), viaMat);
-      via.position.set(x,0,z); scene.add(via);
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,5.4,16), dark);
-      inner.position.set(x,0,z); scene.add(inner);
-    });
-
-    if (components) {
-      const addSmd = (x:number,z:number,w:number,d:number,h:number,label:string) => {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),dark);
-        body.position.set(x,3+h/2,z); body.castShadow = true; scene.add(body);
-        [-1,1].forEach(side => {
-          const pad = new THREE.Mesh(new THREE.BoxGeometry(3,0.8,d+1),silver);
-          pad.position.set(x+side*(w/2+1),3.2,z); scene.add(pad);
-        });
-        const mark = new THREE.Mesh(new THREE.BoxGeometry(Math.max(3,w*0.32),0.35,1.2),white);
-        mark.position.set(x,3+h+0.2,z); scene.add(mark);
-      };
-      addSmd(-28,-12,25,19,8,"U1");
-      addSmd(35,-5,15,12,5,"U2");
-      addSmd(-45,27,12,7,4,"R1");
-      addSmd(-22,31,12,7,4,"R2");
-      addSmd(5,32,12,7,4,"R3");
-      addSmd(48,28,10,10,5,"C1");
-      // Connector body and pins.
-      const connector = new THREE.Mesh(new THREE.BoxGeometry(34,13,13),white);
-      connector.position.set(0,9,-39); connector.castShadow = true; scene.add(connector);
-      for(let i=0;i<5;i++){
-        const pin = new THREE.Mesh(new THREE.BoxGeometry(2,7,2),gold);
-        pin.position.set(-12+i*6,3,-39); scene.add(pin);
-      }
-      // Small LED package.
-      const led = new THREE.Mesh(new THREE.CylinderGeometry(4,4,5,24),new THREE.MeshStandardMaterial({color:"#70e8c0",emissive:"#145b45",emissiveIntensity:0.45}));
-      led.position.set(56,6,0); scene.add(led);
-    }
-
-    // Board edge highlight.
-    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(160.5,3.5,100.5)),new THREE.LineBasicMaterial({color:"#a5e5ca"}));
-    scene.add(edge);
-
-    const resize = () => {
-      if (!root) return;
-      const w = Math.max(root.clientWidth,1), h = Math.max(root.clientHeight,1);
-      camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h);
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
-    let frame = 0;
-    const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene,camera); };
-    animate();
-    return () => {
-      cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
-      scene.traverse(obj => {
-        if (obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments) {
-          obj.geometry.dispose();
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          mats.forEach(mat => mat.dispose());
-        }
-      });
-      renderer.dispose(); renderer.domElement.remove();
-    };
-  }, [topCopper,bottomCopper,components,traces,resetKey]);
-
-  return <div className="visualizer-wrap">
-    <div className="visualizer-head">
-      <button className="secondary-btn" onClick={onBack}><ArrowLeft size={16}/> Back to workspace</button>
-      <div className="visualizer-title"><span className="eyebrow">V4 · INTERACTIVE 3D VIEWER</span><h2>{projectName}</h2></div>
-      <button className="secondary-btn" onClick={()=>setResetKey(v=>v+1)}><RotateCcw size={15}/> Reset view</button>
-    </div>
-    <div className="visualizer-note"><Box size={16}/> Explore a 3D demonstration board. Drag to orbit, scroll to zoom, and use the display controls to inspect copper layers and components. This sample model is not generated from the 2D editor yet.</div>
-    <div className="visualizer-layout">
-      <div className="visualizer-stage"><div className="visualizer-canvas" ref={host}/><div className="canvas-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
-      <aside className="visualizer-controls">
-        <h3><Eye size={15}/> Display controls</h3>
-        <Toggle label="Top copper" detail="Gold routing" value={topCopper} onChange={setTopCopper}/>
-        <Toggle label="Bottom copper" detail="Blue routing" value={bottomCopper} onChange={setBottomCopper}/>
-        <Toggle label="Components" detail="SMD parts, IC and connector" value={components} onChange={setComponents}/>
-        <div className="visualizer-divider"/>
-        <div className="visualizer-stat"><Layers3 size={16}/><span>Board stack</span><strong>2 copper layers</strong></div>
-        <div className="visualizer-stat"><Cpu size={16}/><span>Demo components</span><strong>7 packages</strong></div>
-        <div className="visualizer-stat"><Route size={16}/><span>Demo routing</span><strong>5 trace paths</strong></div>
-        <p>V4 adds an interactive 3D visual preview. It does not provide electrical validation, 3D manufacturing checks, thermal analysis, or fabrication output.</p>
-      </aside>
-    </div>
-  </div>;
+ const partCount=design?.components?.length||0,traceCount=design?.traces?.length||0,viaCount=design?.vias?.length||0;
+ return <div className="visualizer-wrap">
+  <div className="visualizer-head"><button className="secondary-btn" onClick={onBack}><ArrowLeft size={16}/> Back to workspace</button><div className="visualizer-title"><span className="eyebrow">LIVE PCB MODEL · 3D VIEW</span><h2>{design?.project||projectName}</h2></div><button className="secondary-btn" onClick={()=>setResetKey(v=>v+1)}><RotateCcw size={15}/> Reset view</button></div>
+  <div className="visualizer-note"><Box size={16}/> This model is generated from your saved PCB editor design. Drag to orbit, scroll to zoom, and toggle the layers or components to inspect your actual layout.</div>
+  <div className="visualizer-layout"><div className="visualizer-stage"><div className="visualizer-canvas" ref={host}/><div className="canvas-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+   <aside className="visualizer-controls"><h3><Eye size={15}/> Display controls</h3>
+    <Toggle label="Top copper" detail="Gold routing" value={topCopper} onChange={setTopCopper}/><Toggle label="Bottom copper" detail="Blue routing" value={bottomCopper} onChange={setBottomCopper}/>
+    <Toggle label="Components" detail="Your placed parts" value={components} onChange={setComponents}/><Toggle label="Copper traces" detail="Your routed tracks" value={traces} onChange={setTraces}/>
+    <div className="visualizer-divider"/><div className="visualizer-stat"><Layers3 size={16}/><span>Board size</span><strong>{design?.board?.widthMm||100} × {design?.board?.heightMm||65} mm</strong></div>
+    <div className="visualizer-stat"><Cpu size={16}/><span>Components</span><strong>{partCount}</strong></div><div className="visualizer-stat"><Route size={16}/><span>Copper traces</span><strong>{traceCount}</strong></div><div className="visualizer-stat"><CircleDot size={16}/><span>Vias</span><strong>{viaCount}</strong></div>
+    {!design&&<p>No saved editor design was found for this project. Return to the PCB editor, place components or route tracks, then select 3D Visualizer.</p>}
+    <p>Preview only: visual geometry is generated from editor positions. It is not an electrical, thermal, DRC or manufacturing validation.</p>
+   </aside>
+  </div>
+ </div>;
 }
-
-function Toggle({label,detail,value,onChange}:{label:string;detail:string;value:boolean;onChange:(v:boolean)=>void}) {
-  return <button className="visualizer-toggle" onClick={()=>onChange(!value)} aria-pressed={value}>
-    <span className="toggle-copy"><strong>{label}</strong><small>{detail}</small></span>
-    <span className={`toggle-switch ${value?"on":""}`}>{value?<Eye size={13}/>:<EyeOff size={13}/>}</span>
-  </button>;
+function Toggle({label,detail,value,onChange}:{label:string;detail:string;value:boolean;onChange:(v:boolean)=>void}){
+ return <button className="visualizer-toggle" onClick={()=>onChange(!value)} aria-pressed={value}><span className="toggle-copy"><strong>{label}</strong><small>{detail}</small></span><span className={`toggle-switch ${value?"on":""}`}>{value?<Eye size={13}/>:<EyeOff size={13}/>}</span></button>;
 }
