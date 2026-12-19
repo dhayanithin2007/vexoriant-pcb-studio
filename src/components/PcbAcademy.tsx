@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, GraduationCap, CircuitBoard, Zap, Clock3, MessageSquare, Video, Image as ImageIcon, Settings } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronRight, Pause, Play, RotateCcw, Volume2, GraduationCap, CircuitBoard, Zap, Clock3, MessageSquare, Video, Image as ImageIcon, Settings } from "lucide-react";
 
 type Scene={title:string;caption:string;detail:string;visual:"board"|"schematic"|"routing"|"layers"};
 type Question={question:string;choices:string[];answer:number;explain:string};
