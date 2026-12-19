@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
-import { Activity, ArrowUpRight, BookOpen, Box, CircuitBoard, Cpu, FilePlus2, FolderKanban, GraduationCap, LayoutDashboard, LifeBuoy, Menu, Plus, Search, Settings2, ShieldCheck, Sparkles, Trash2, X, Zap, Copy, Pencil, ChevronRight } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, Box, CircuitBoard, Cpu, FilePlus2, FolderKanban, GraduationCap, LayoutDashboard, LifeBuoy, Menu, Plus, Search, Settings2, ShieldCheck, Save, Sparkles, Trash2, X, Zap, Copy, Pencil, ChevronRight } from "lucide-react";
 import { components, lessons, starterProjects, type Project } from "@/lib/data";
 import DesignEditor from "@/components/DesignEditor";
 import SchematicEditor from "@/components/SchematicEditor";
