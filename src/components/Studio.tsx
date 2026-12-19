@@ -28,8 +28,10 @@ export default function Studio() {
  const [notice,setNotice] = useState("");
  const [calcV,setCalcV] = useState("12");
  const [calcR,setCalcR] = useState("1000");
- useEffect(()=>{ try { const saved=localStorage.getItem("vex-pcb-projects"); if(saved) setProjects(JSON.parse(saved)); } catch {} },[]);
+ const [sidebarWidth,setSidebarWidth] = useState(220);
+ useEffect(()=>{ try { const saved=localStorage.getItem("vex-pcb-projects"); if(saved) setProjects(JSON.parse(saved)); const width=Number(localStorage.getItem("vex-pcb-sidebar-width")); if(width) setSidebarWidth(Math.max(180,Math.min(320,width))); } catch {} },[]);
  useEffect(()=>{ try { localStorage.setItem("vex-pcb-projects",JSON.stringify(projects)); } catch {} },[projects]);
+ useEffect(()=>{try{localStorage.setItem("vex-pcb-sidebar-width",String(sidebarWidth));}catch{}},[sidebarWidth]);
  const filtered = useMemo(()=>components.filter(c=>(category==="All"||c.category===category)&&(`${c.name} ${c.category} ${c.detail}`).toLowerCase().includes(query.toLowerCase())),[category,query]);
  function createProject(name:string,type="Custom PCB") {
    const p={id:crypto.randomUUID(),name,type,updatedAt:"Created just now",status:"Draft"};
@@ -44,7 +46,7 @@ export default function Studio() {
  const categories=["All",...Array.from(new Set(components.map(c=>c.category)))];
  const currentCalc=Number(calcV)/Number(calcR);
  return <main className="app-shell">
-  <aside className={`sidebar ${mobileNav?"sidebar-open":""}`}>
+  <aside className={`sidebar ${mobileNav?"sidebar-open":""}`} style={{width:sidebarWidth, flexBasis:sidebarWidth}}>
    <div className="brand"><div className="brand-mark"><CircuitBoard size={22}/></div><div><strong>VEXORIANT</strong><span>PCB STUDIO</span></div><button className="icon-btn close-nav" onClick={()=>setMobileNav(false)}><X size={18}/></button></div>
    <div className="workspace-label">WORKSPACE</div>
    <nav>{nav.map(n=><button key={n.label} className={`nav-item ${section===n.label?"active":""}`} onClick={()=>{setSection(n.label);setMobileNav(false)}}><n.icon size={18}/>{n.label}{n.label==="My Projects"&&<span className="nav-count">{projects.length}</span>}</button>)}</nav>
@@ -53,7 +55,7 @@ export default function Studio() {
    <button className="nav-item" onClick={()=>{setSection("Schematic Editor");setMobileNav(false);}}><Activity size={18}/>Schematic editor <span className="soon">NEW</span></button>
    <button className="nav-item" onClick={()=>setNotice("PCB layout and routing are planned for V3.")}><CircuitBoard size={18}/>PCB layout <span className="soon">V7</span></button>
    <button className="nav-item" onClick={()=>{setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">V4</span></button>\n   <button className="nav-item" onClick={()=>{setSection("V5–V7");setMobileNav(false);}}><ShieldCheck size={18}/>V5–V7 <span className="soon">NEW</span></button>
-   <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><strong>Need a hand?</strong><p>Explore the Academy to build your PCB skills.</p><button onClick={()=>setSection("PCB Academy")}>Explore lessons <ArrowUpRight size={14}/></button></div><div className="profile"><div className="avatar">V</div><div><strong>VEXORIANT User</strong><span>Local demo workspace</span></div><Settings2 size={17}/></div></div>
+   <div className="sidebar-bottom"><div className="sidebar-width-control"><label htmlFor="sidebar-width">Panel width <strong>{sidebarWidth}px</strong></label><input id="sidebar-width" type="range" min="180" max="320" step="5" value={sidebarWidth} onChange={e=>setSidebarWidth(Number(e.target.value))}/></div><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><strong>Need a hand?</strong><p>Explore the Academy to build your PCB skills.</p><button onClick={()=>setSection("PCB Academy")}>Explore lessons <ArrowUpRight size={14}/></button></div><div className="profile"><div className="avatar">V</div><div><strong>VEXORIANT User</strong><span>Local demo workspace</span></div><Settings2 size={17}/></div></div>
   </aside>
   {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
   <section className="main-area">
