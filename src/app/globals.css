@@ -18,7 +18,7 @@
 
 
 /* V3 multi-layer PCB routing controls */
-.v3-config{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #263943;background:#101d25;border-radius:12px}
+.v3-config{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #263943;background:#101d25;border-radius:12px}
 .v3-config>label{display:flex;flex-direction:column;gap:6px;color:#8da6a7;font-size:10px}
 .v3-config input,.v3-config select{width:112px;background:#0b1728;border:1px solid #31474b;border-radius:6px;color:#e1eee8;padding:8px;font-size:11px;outline:none}
 .layer-switch{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
