@@ -10,7 +10,7 @@ VEXORIANT PCB Studio is a web-based PCB design workspace for engineering student
 
 The website is deployed on Vercel. Updates pushed to the `main` branch are automatically deployed.
 
-## V3 multi-layer PCB layout and routing workspace
+## V4 interactive 3D board viewer\n- Open **3D visualizer** from the left Tools navigation.\n- Orbit the sample PCB with pointer/touch drag and zoom with the scroll gesture.\n- Toggle Top and Bottom copper visibility and show/hide component packages.\n- Reset the camera view at any time.\n- The viewer uses a live Three.js scene with a board substrate, mounting holes, vias, copper paths, SMD packages, connector and LED.\n\nV4 currently renders a demonstration board and is not yet linked to the 2D editor project data. It is a visual preview only; no electrical validation, 3D manufacturing checks, thermal analysis or fabrication output is provided.\n\n## V3 multi-layer PCB layout and routing workspace
 - Configure board dimensions in millimetres.
 - Place and inspect visual PCB components on the board canvas.
 - Route visual copper segments on separate Top and Bottom layers.
@@ -61,7 +61,7 @@ Without Supabase credentials, the interface runs in local demo mode. Project dat
 This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
 ## Roadmap
-V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 3D board viewer → V5 electrical connectivity, ERC/DRC and validated fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
+V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 interactive 3D board viewer → V5 electrical connectivity, ERC/DRC and validated fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
