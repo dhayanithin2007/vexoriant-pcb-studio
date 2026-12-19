@@ -6,7 +6,7 @@ type Scene={title:string;caption:string;detail:string;visual:"board"|"schematic"
 type Question={question:string;choices:string[];answer:number;explain:string};
 type Lesson={id:string;title:string;level:string;minutes:number;summary:string;scenes:Scene[];theory:{heading:string;body:string;visual:Scene["visual"]}[];questions:Question[]};
 const lessons:Lesson[]=[
-{id:"foundations",title:"PCB fundamentals: from idea to board",level:"Beginner",minutes:5,summary:"Understand how a circuit becomes a physical printed circuit board.",scenes:[
+{id:"foundations",title:"PCB fundamentals: from idea to board",level:"Beginner",minutes:7,summary:"Understand how a circuit becomes a physical printed circuit board.",scenes:[
 {title:"Start with the circuit",caption:"A circuit diagram shows how electronic components connect. The PCB turns that plan into a physical layout.",detail:"Identify the components, their electrical roles and the connections before starting a board.",visual:"schematic"},
 {title:"Meet the board",caption:"A PCB uses an insulating substrate to support components and copper connections.",detail:"The substrate provides mechanical support while copper features create electrical paths.",visual:"board"},
 {title:"Copper makes connections",caption:"Copper tracks join component pads. Components are soldered onto matching footprints.",detail:"Track width, pad geometry and spacing must suit the electrical and manufacturing requirements.",visual:"routing"},
