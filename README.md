@@ -30,3 +30,7 @@ V1 workspace foundation → V2 schematic editor → V3 PCB layout/routing → V4
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
+
+## Project repository
+
+Source code and future updates: https://github.com/dhayanithin2007/vexoriant-pcb-studio
