@@ -10,6 +10,15 @@ VEXORIANT PCB Studio is a web-based PCB design workspace for engineering student
 
 The website is deployed on Vercel. Updates pushed to the `main` branch are automatically deployed.
 
+## V2 interactive schematic editor
+- Open the Schematic editor from the left Tools navigation.
+- Place common symbols: resistors, capacitors, LEDs, diodes, NPN transistors, op-amps, DC supplies and ground.
+- Connect symbol pin endpoints with visual wire segments.
+- Select and remove symbols, review symbol/wire counts, and export the schematic draft as JSON.
+- Works in the responsive browser workspace.
+
+V2 is an interactive schematic-drafting prototype. It does not yet create a standards-compliant KiCad schematic or netlist, run circuit simulation, perform ERC, or verify electrical connectivity. JSON export is a project draft, not an EDA interchange or manufacturing file.
+
 ## V1.1 interactive layout editor
 - Open a project to enter the interactive PCB layout workspace
 - Place visual component footprints (resistors, capacitors, LEDs, ICs, connectors and MOSFETs)
@@ -41,7 +50,7 @@ Without Supabase credentials, the interface runs in local demo mode. Project dat
 This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
 ## Roadmap
-V1 workspace foundation → V1.1 interactive visual layout prototype → V2 connected schematic editor → V3 verified PCB layout/routing → V4 3D board viewer → V5 ERC/DRC and verified fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
+V1 workspace foundation → V1.1 interactive visual layout prototype → V2 interactive schematic drafting prototype → V3 verified PCB layout/routing → V4 3D board viewer → V5 ERC/DRC and verified fabrication exports → V6 academy/collaboration → V7 manufacturing integrations.
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
