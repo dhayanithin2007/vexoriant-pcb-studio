@@ -69,6 +69,7 @@ export default function PcbAcademy(){
  useEffect(()=>{if(!playing)return;const id=window.setInterval(()=>setSceneIndex(v=>{if(v>=lesson.scenes.length-1){setPlaying(false);setVideoWatched(old=>old.includes(lesson.id)?old:[...old,lesson.id]);return v;}return v+1;}),8500);return()=>window.clearInterval(id);},[playing,lesson]);
  useEffect(()=>()=>{if(typeof window!=="undefined"&&window.speechSynthesis)window.speechSynthesis.cancel();},[]);
  function speak(text:string){if(!voiceEnabled||typeof window==="undefined"||!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-IN";utterance.rate=.94;window.speechSynthesis.speak(utterance);}
+ useEffect(()=>{if(playing)speak(scene.caption);},[playing,sceneIndex,lessonId,voiceEnabled]);
  function chooseLesson(id:string){const index=lessons.findIndex(l=>l.id===id);if(done.includes(id)||index<=unlockedIndex){setLessonId(id);setPhase("video");setSceneIndex(0);setPlaying(false);setAnswer([]);setFeedback("");setRating(0);if(window.speechSynthesis)window.speechSynthesis.cancel();}}
  function nextScene(){if(sceneIndex<lesson.scenes.length-1){const next=sceneIndex+1;setSceneIndex(next);speak(lesson.scenes[next].caption);}else{setPlaying(false);setVideoWatched(v=>v.includes(lesson.id)?v:[...v,lesson.id]);}}
  function finishVideo(){setPlaying(false);setVideoWatched(v=>v.includes(lesson.id)?v:[...v,lesson.id]);setPhase("theory");if(window.speechSynthesis)window.speechSynthesis.cancel();}
