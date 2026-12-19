@@ -93,6 +93,7 @@ export default function PcbAcademy(){
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
   utterance.lang="en-IN"; utterance.rate=Math.min(2,Math.max(.5,.94*playbackSpeed)); utterance.pitch=1;
+  utterance.onend=()=>{if(playing&&voiceEnabled){const recap=new SpeechSynthesisUtterance("Let us reinforce the key ideas from this chapter. "+text);recap.lang="en-IN";recap.rate=Math.min(2,Math.max(.5,.94*playbackSpeed));recap.pitch=1;recap.onend=()=>{if(playing&&voiceEnabled)window.speechSynthesis.speak(utterance);};window.speechSynthesis.speak(recap);}};
   window.speechSynthesis.speak(utterance);
  }
  useEffect(()=>{if(playing&&voiceEnabled)speak(buildNarration());else if(!playing&&window.speechSynthesis)window.speechSynthesis.cancel();},[playing,sceneIndex,lessonId,voiceEnabled,playbackSpeed]);
