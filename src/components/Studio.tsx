@@ -54,7 +54,8 @@ export default function Studio() {
    <div className="workspace-label">TOOLS</div>
    <button className="nav-item" onClick={()=>{setSection("Schematic Editor");setMobileNav(false);}}><Activity size={18}/>Schematic editor <span className="soon">NEW</span></button>
    <button className="nav-item" onClick={()=>setNotice("Open a project to use the PCB layout and routing workspace.")}><CircuitBoard size={18}/>PCB layout <span className="soon">DESIGN</span></button>
-   <button className="nav-item" onClick={()=>{setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">3D</span></button>\n   <button className="nav-item" onClick={()=>{setSection("Project Tools");setMobileNav(false);}}><ShieldCheck size={18}/>Project tools <span className="soon">TOOLS</span></button>
+   <button className="nav-item" onClick={()=>{setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">3D</span></button>
+   <button className="nav-item" onClick={()=>{setSection("Project Tools");setMobileNav(false);}}><ShieldCheck size={18}/>Project tools <span className="soon">TOOLS</span></button>
    <div className="sidebar-bottom"><div className="sidebar-width-control"><label htmlFor="sidebar-width">Panel width <strong>{sidebarWidth}px</strong></label><input id="sidebar-width" type="range" min="180" max="320" step="5" value={sidebarWidth} onChange={e=>setSidebarWidth(Number(e.target.value))}/></div><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><strong>Need a hand?</strong><p>Explore the Academy to build your PCB skills.</p><button onClick={()=>setSection("PCB Academy")}>Explore lessons <ArrowUpRight size={14}/></button></div><div className="profile"><div className="avatar">V</div><div><strong>VEXORIANT User</strong><span>Local demo workspace</span></div><Settings2 size={17}/></div></div>
   </aside>
   {mobileNav&&<div className="scrim" onClick={()=>setMobileNav(false)}/>}
@@ -76,7 +77,8 @@ export default function Studio() {
     {section==="PCB Academy"&&<PcbAcademy/>}
     {section==="Design Editor"&&activeProject&&<DesignEditor key={activeProject.id} projectName={activeProject.name} onBack={()=>setSection("My Projects")}/>}
     {section==="Schematic Editor"&&<SchematicEditor projectName={activeProject?.name||"New Circuit"} onBack={()=>setSection("My Projects")}/> }
-    {section==="3D Visualizer"&&<Visualizer3D projectName={activeProject?.name||"VEXORIANT Demo Board"} onBack={()=>setSection("My Projects")}/> }\n    {section==="Project Tools"&&<ReleaseHub/>}
+    {section==="3D Visualizer"&&<Visualizer3D projectName={activeProject?.name||"VEXORIANT Demo Board"} onBack={()=>setSection("My Projects")}/> }
+    {section==="Project Tools"&&<ReleaseHub/>}
     <footer>© 2026 VEXORIANT · Beyond Imagination. Into Innovation. <span>PCB Studio · Workspace</span></footer>
    </div>
   </section>
