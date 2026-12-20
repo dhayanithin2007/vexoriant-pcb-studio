@@ -95,3 +95,25 @@ VEXORIANT — Beyond Imagination. Into Innovation.
 ## Project repository
 
 Source code and future updates: https://github.com/dhayanithin2007/vexoriant-pcb-studio
+
+
+## V8 cloud projects and cross-device design backup
+
+V8 adds account-scoped cloud storage for project records and PCB design JSON:
+- Sign in or create an account with Supabase Auth.
+- Project records are stored in public.pcb_projects, isolated by owner_id with row-level security.
+- PCB layout edits are saved to the browser immediately and synced to the signed-in user's cloud project after a short debounce.
+- Opening the workspace on another device restores the cloud design draft into that browser.
+- Deleting a project removes that user's cloud record as well as the local project entry.
+
+### Activate cloud storage
+1. Create a Supabase project.
+2. Open the Supabase SQL Editor and run supabase/migrations/001_pcb_projects.sql.
+3. In Vercel → Project → Settings → Environment Variables, add NEXT_PUBLIC_SUPABASE_URL (your Supabase project URL) and NEXT_PUBLIC_SUPABASE_ANON_KEY (your Supabase publishable/anon key).
+4. Add the same two values to .env.local for local development.
+5. Redeploy the Vercel project after saving the environment variables.
+6. Create an account, sign in, and create a test PCB project. Verify it appears in the pcb_projects table.
+
+Only the public/anon key belongs in the browser. Never add a Supabase service-role key to a NEXT_PUBLIC_ variable.
+
+Cloud storage synchronises saved drafts; it is not simultaneous multi-user editing or a conflict-resolution system. The schematic and PCB tools remain visual drafting prototypes. They do not yet provide verified electrical connectivity, ERC/DRC, circuit simulation, autorouting or manufacturing-ready Gerber/drill output. Do not manufacture a board from these drafts.
