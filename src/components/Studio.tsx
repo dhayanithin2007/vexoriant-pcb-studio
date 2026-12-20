@@ -34,8 +34,12 @@ export default function Studio() {
  const [authMessage,setAuthMessage] = useState("");
  const [authBusy,setAuthBusy] = useState(false);
  const [authUser,setAuthUser] = useState<User|null>(null);
+ const [cloudReady,setCloudReady] = useState(false);
  const supabase = useMemo(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;return url&&key?createClient(url,key):null;},[]);
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setAuthUser(data.session?.user??null));const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setAuthUser(session?.user??null));return()=>subscription.unsubscribe();},[supabase]);
+ useEffect(()=>{if(!supabase||!authUser){setCloudReady(false);return;}let cancelled=false;const load=async()=>{const {data,error}=await supabase.from("pcb_projects").select("id,name,type,status,updated_at,design").order("updated_at",{ascending:false});if(cancelled)return;if(error){setNotice("Cloud storage is not ready: "+error.message);setCloudReady(false);return;}const cloudRows=data||[];if(cloudRows.length){const restored=cloudRows.map((row:any)=>{if(row.design){try{localStorage.setItem("vex-v7-design-"+encodeURIComponent(row.name),JSON.stringify(row.design));}catch{}}return{id:row.id,name:row.name,type:row.type,updatedAt:row.updated_at?new Date(row.updated_at).toLocaleString():"Cloud saved",status:row.status};});setProjects(restored);}setCloudReady(true);};void load();return()=>{cancelled=true};},[supabase,authUser?.id]);
+ useEffect(()=>{if(!supabase||!authUser||!cloudReady||projects.length===0)return;const rows=projects.map(p=>{let design=null;try{const raw=localStorage.getItem("vex-v7-design-"+encodeURIComponent(p.name));if(raw)design=JSON.parse(raw);}catch{}return{id:p.id,owner_id:authUser.id,name:p.name,type:p.type,status:p.status,design,updated_at:new Date().toISOString()};});void supabase.from("pcb_projects").upsert(rows,{onConflict:"owner_id,id"}).then(({error})=>{if(error)setNotice("Cloud project sync failed: "+error.message);});},[projects,supabase,authUser,cloudReady]);
+ useEffect(()=>{if(!supabase||!authUser||!cloudReady||!activeProject)return;const syncDesign=(event:Event)=>{const detail=(event as CustomEvent<{design:unknown}>).detail;void supabase.from("pcb_projects").upsert({id:activeProject.id,owner_id:authUser.id,name:activeProject.name,type:activeProject.type,status:activeProject.status,design:detail.design,updated_at:new Date().toISOString()},{onConflict:"owner_id,id"}).then(({error})=>setNotice(error?"Cloud save failed: "+error.message:"Design synced to your VEXORIANT account."));};window.addEventListener("vexoriant:design-updated",syncDesign);return()=>window.removeEventListener("vexoriant:design-updated",syncDesign);},[supabase,authUser,cloudReady,activeProject]);
  const [calcV,setCalcV] = useState("12");
  const [calcR,setCalcR] = useState("1000");
  const [sidebarWidth,setSidebarWidth] = useState(220);
@@ -69,7 +73,7 @@ export default function Studio() {
    const name=prompt("New project name",current.name); if(name?.trim()) setProjects(v=>v.map(p=>p.id===id?{...p,name:name.trim(),updatedAt:"Renamed just now"}:p));
  }
  function duplicateProject(p:Project) { setProjects(v=>[{...p,id:crypto.randomUUID(),name:p.name+" Copy",updatedAt:"Duplicated just now"},...v]); setNotice("Project duplicated."); }
- function deleteProject(id:string) { if(confirm("Delete this project from this browser?")) setProjects(v=>v.filter(p=>p.id!==id)); }
+ function deleteProject(id:string) { if(!confirm("Delete this project from this browser and your cloud workspace?"))return;setProjects(v=>v.filter(p=>p.id!==id));if(supabase&&authUser)void supabase.from("pcb_projects").delete().eq("owner_id",authUser.id).eq("id",id); }
  const categories=["All",...Array.from(new Set(components.map(c=>c.category)))];
  const currentCalc=Number(calcV)/Number(calcR);
  return <main className="app-shell">
