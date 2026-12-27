@@ -3,11 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import { Activity, ArrowUpRight, BookOpen, Box, CircuitBoard, Cpu, FilePlus2, FolderKanban, GraduationCap, LayoutDashboard, LifeBuoy, Menu, Plus, Search, Settings2, ShieldCheck, Save, Sparkles, Trash2, X, Zap, Copy, Pencil, ChevronRight } from "lucide-react";
 import { components, lessons, starterProjects, type Project } from "@/lib/data";
-import DesignEditor from "@/components/DesignEditor";
-import SchematicEditor from "@/components/SchematicEditor";
-import Visualizer3D from "@/components/Visualizer3D";
-import ReleaseHub from "@/components/ReleaseHub";
-import PcbAcademy from "@/components/PcbAcademy";
+import dynamic from "next/dynamic";
+
+const EditorLoading = () => <div className="notice" role="status">Loading your engineering workspace…</div>;
+const DesignEditor = dynamic(() => import("@/components/DesignEditor"), { loading: EditorLoading });
+const SchematicEditor = dynamic(() => import("@/components/SchematicEditor"), { loading: EditorLoading });
+const Visualizer3D = dynamic(() => import("@/components/Visualizer3D"), { loading: EditorLoading, ssr: false });
+const ReleaseHub = dynamic(() => import("@/components/ReleaseHub"), { loading: EditorLoading });
+const PcbAcademy = dynamic(() => import("@/components/PcbAcademy"), { loading: EditorLoading });
 
 const initialProjects: Project[] = [
  {id:"p1",name:"Smart Energy Meter",type:"IoT · 2-layer PCB",updatedAt:"Edited today",status:"In progress"},
