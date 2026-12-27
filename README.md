@@ -86,8 +86,11 @@ Without Supabase credentials, the interface runs in local demo mode. Project dat
 ## Deployment
 This repository is connected to Vercel using the Next.js preset. Configure the two `NEXT_PUBLIC_SUPABASE_*` environment variables only after creating/configuring a Supabase project. Do not put service-role keys in browser environment variables.
 
+## Future platform direction
+See [docs/FUTURE_EDA_PLATFORM.md](docs/FUTURE_EDA_PLATFORM.md) for the long-term product architecture, real EDA integration strategy, release gates and engineering safety requirements.
+
 ## Roadmap
-V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 interactive 3D board viewer → V5 project snapshots and JSON handoff tools → V6 interactive PCB Academy → V7 persistent design workspace → future releases: real EDA engine, electrical connectivity, ERC/DRC, simulation, collaboration and manufacturing integrations.
+V1 workspace foundation → V1.1 visual PCB layout → V2 visual schematic drafting → V3 multi-layer visual PCB layout and routing prototype → V4 interactive 3D board viewer → V5 project snapshots and JSON handoff tools → V6 interactive PCB Academy → V7 persistent design workspace → V8 cloud project drafts. Future releases: canonical electrical design model, real EDA engine, ERC/DRC, simulation, collaboration and manufacturing integrations.
 
 ## Brand
 VEXORIANT — Beyond Imagination. Into Innovation.
