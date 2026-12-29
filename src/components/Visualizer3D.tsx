@@ -22,7 +22,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
  const [components,setComponents]=useState(true);
  const [traces,setTraces]=useState(true);
  const [resetKey,setResetKey]=useState(0);
- const [stack,setStack]=useState<StackConfig>({count:2,exploded:false,visible:{"silk-top":true,"mask-top":true,"copper-top":true,inner:true,core:true,"copper-bottom":true,"mask-bottom":true,"silk-bottom":true},innerLayers:[true,true,true,true,true,true],copperThickness:.035,dielectricThickness:1.6,opacity:{top:1,inner:1,bottom:1,core:.5}});
+ const [stack,setStack]=useState<StackConfig>({count:2,exploded:false,visible:{"silk-top":true,"mask-top":true,"copper-top":true,inner:true,core:true,"copper-bottom":true,"mask-bottom":true,"silk-bottom":true},innerLayers:[true,true,true,true,true,true],copperThickness:.035,dielectricThickness:1.6,opacity:{top:1,inner:1,bottom:1,core:1}});
  const storageKey="vex-v7-design-"+encodeURIComponent(projectName);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);setDesign(raw?JSON.parse(raw) as Design:null);}catch{setDesign(null);}},[storageKey]);
 
