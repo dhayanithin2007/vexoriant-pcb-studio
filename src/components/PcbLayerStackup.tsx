@@ -83,7 +83,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
         const meta = layerMeta[kind];
         const key = kind === "inner" ? `inner-${index}` : kind;
         const shown = kind === "inner" ? visible.inner && innerLayers[index - 3] : visible[kind];
-        return <div key={key} className={`vx-stack-slice ${shown ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
+        return <div key={key} className={`vx-stack-slice ${shown ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index, opacity: !shown ? .18 : kind === "core" ? opacity.core : kind === "inner" ? opacity.inner : kind === "copper-top" ? opacity.top : kind === "copper-bottom" ? opacity.bottom : 1 } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
       })}
     </div>
     <div className="vx-layer-list">{layers.map((kind, index) => {
