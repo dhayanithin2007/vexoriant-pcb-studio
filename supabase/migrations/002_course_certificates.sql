@@ -38,3 +38,8 @@ drop policy if exists "Users can update own PCB task progress" on public.course_
 create policy "Users can update own PCB task progress" on public.course_task_progress for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 drop policy if exists "Users can delete own PCB task progress" on public.course_task_progress;
 create policy "Users can delete own PCB task progress" on public.course_task_progress for delete to authenticated using ((select auth.uid()) = user_id);
+
+
+alter table public.course_task_progress add column if not exists earned_marks integer not null default 0 check (earned_marks >= 0 and earned_marks <= 15);
+alter table public.course_certificates add column if not exists earned_marks integer not null default 0 check (earned_marks >= 0 and earned_marks <= 100);
+alter table public.course_certificates add column if not exists rank text not null default 'U' check (rank in ('O','A','B','C','D','U'));
