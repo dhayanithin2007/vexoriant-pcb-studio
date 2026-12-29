@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Eye, EyeOff, Layers3, MoveVertical, RotateCcw } from "lucide-react";
+
+type Props = { projectName: string; initialLayers?: number };
+type LayerKind = "silk-top" | "mask-top" | "copper-top" | "inner" | "core" | "copper-bottom" | "mask-bottom" | "silk-bottom";
+
+const layerMeta: Record<LayerKind, { label: string; short: string; color: string; detail: string }> = {
+  "silk-top": { label: "Top silkscreen", short: "F.Silk", color: "#e7f3df", detail: "Reference designators and markings" },
+  "mask-top": { label: "Top solder mask", short: "F.Mask", color: "#25835f", detail: "Protective coating over top copper" },
+  "copper-top": { label: "Top copper", short: "F.Cu", color: "#d9a34f", detail: "Pads, tracks and copper pours" },
+  inner: { label: "Inner copper", short: "In.Cu", color: "#bd7c43", detail: "Internal signal or plane layer" },
+  core: { label: "Dielectric core", short: "Core", color: "#d6c6a1", detail: "Insulating FR-4 substrate" },
+  "copper-bottom": { label: "Bottom copper", short: "B.Cu", color: "#72b5ed", detail: "Bottom-side pads, tracks and pours" },
+  "mask-bottom": { label: "Bottom solder mask", short: "B.Mask", color: "#1e7358", detail: "Protective coating over bottom copper" },
+  "silk-bottom": { label: "Bottom silkscreen", short: "B.Silk", color: "#dce8e2", detail: "Bottom-side reference markings" },
+};
+
+export default function PcbLayerStackup({ projectName, initialLayers = 2 }: Props) {
+  const storageKey = "vex-v7-design-" + encodeURIComponent(projectName);
+  const [count, setCount] = useState(Math.max(2, Math.min(8, initialLayers)));
+  const [exploded, setExploded] = useState(true);
+  const [visible, setVisible] = useState<Record<LayerKind, boolean>>({
+    "silk-top": true, "mask-top": true, "copper-top": true, inner: true, core: true,
+    "copper-bottom": true, "mask-bottom": true, "silk-bottom": true,
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const savedCount = Number(saved?.board?.layers);
+      if (savedCount >= 2 && savedCount <= 8) setCount(savedCount);
+    } catch { /* keep the safe default */ }
+  }, [storageKey]);
+
+  const layers = useMemo(() => {
+    const innerCount = Math.max(0, count - 2);
+    const stack: LayerKind[] = ["silk-top", "mask-top", "copper-top"];
+    for (let i = 0; i < innerCount; i++) stack.push("inner");
+    stack.push("core", "copper-bottom", "mask-bottom", "silk-bottom");
+    return stack;
+  }, [count]);
+
+  function updateCount(next: number) {
+    setCount(next);
+    try {
+      const current = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      const updated = { ...current, project: current.project || projectName, board: { ...(current.board || {}), layers: next } };
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent("vexoriant:design-updated", { detail: { design: updated } }));
+    } catch { /* UI remains usable if storage is unavailable */ }
+  }
+
+  return <section className="vx-layer-stackup" aria-label="PCB layer stackup manager">
+    <div className="vx-layer-stackup-head"><div><span className="eyebrow">PCB CONSTRUCTION</span><h3><Layers3 size={16}/> Layer stackup</h3></div><button type="button" onClick={() => setExploded(v => !v)} aria-pressed={exploded}><MoveVertical size={14}/>{exploded ? "Assemble" : "Explode"}</button></div>
+    <label className="vx-layer-count">Copper layer count<select value={count} onChange={e => updateCount(Number(e.target.value))}>{[2,4,6,8].map(n => <option key={n} value={n}>{n}-layer board</option>)}</select></label>
+    <div className={`vx-layer-stack-visual ${exploded ? "is-exploded" : "is-assembled"}`} role="img" aria-label={`${count}-layer PCB stackup cross-section`}>
+      {layers.map((kind, index) => {
+        const meta = layerMeta[kind];
+        const key = kind === "inner" ? `inner-${index}` : kind;
+        return <div key={key} className={`vx-stack-slice ${visible[kind] ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
+      })}
+    </div>
+    <div className="vx-layer-list">{layers.map((kind, index) => {
+      const meta = layerMeta[kind];
+      const key = kind === "inner" ? `inner-${index}` : kind;
+      return <button type="button" key={key} className={`vx-layer-row ${visible[kind] ? "" : "is-off"}`} onClick={() => setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={visible[kind]}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${index}` : meta.label}</strong><small>{meta.detail}</small></span>{visible[kind] ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
+    })}</div>
+    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Layer visibility here controls this stackup preview; inner-layer routing and fabrication outputs are not yet implemented.</p>
+  </section>;
+}
