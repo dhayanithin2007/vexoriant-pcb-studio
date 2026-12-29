@@ -64,14 +64,14 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       {layers.map((kind, index) => {
         const meta = layerMeta[kind];
         const key = kind === "inner" ? `inner-${index}` : kind;
-        const shown = kind === "inner" ? visible.inner && innerLayers[index - 2] : visible[kind];
+        const shown = kind === "inner" ? visible.inner && innerLayers[index - 3] : visible[kind];
         return <div key={key} className={`vx-stack-slice ${shown ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
       })}
     </div>
     <div className="vx-layer-list">{layers.map((kind, index) => {
       const meta = layerMeta[kind];
       const key = kind === "inner" ? `inner-${index}` : kind;
-      const innerIndex = index - 2;
+      const innerIndex = index - 3;
       const shown = kind === "inner" ? visible.inner && innerLayers[innerIndex] : visible[kind];
       return <button type="button" key={key} className={`vx-layer-row ${shown ? "" : "is-off"}`} onClick={() => kind === "inner" ? setInnerLayers(v => v.map((value, i) => i === innerIndex ? !value : value)) : setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={shown}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${innerIndex + 1}` : meta.label}</strong><small>{meta.detail}</small></span>{shown ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
     })}</div>
