@@ -11,7 +11,7 @@ type Via={id:number;x:number;y:number;from?:"Top"|"Inner1"|"Inner2"|"Inner3"|"In
 type Wire={id:number;from:number;to:number;offsetX?:number;offsetY?:number};
 type Design={project?:string;board?:{widthMm?:number;heightMm?:number;layers?:number};components?:Part[];traces?:Track[];vias?:Via[];wires?:Wire[]};
 type LayerKind = "silk-top"|"mask-top"|"copper-top"|"inner"|"core"|"copper-bottom"|"mask-bottom"|"silk-bottom";
-type StackConfig={count:number;exploded:boolean;visible:Record<LayerKind,boolean>};
+type StackConfig={count:number;exploded:boolean;visible:Record<LayerKind,boolean>;innerLayers:boolean[]};
 type Props={projectName:string;onBack:()=>void};
 
 export default function Visualizer3D({projectName,onBack}:Props){
@@ -22,7 +22,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
  const [components,setComponents]=useState(true);
  const [traces,setTraces]=useState(true);
  const [resetKey,setResetKey]=useState(0);
- const [stack,setStack]=useState<StackConfig>({count:2,exploded:false,visible:{"silk-top":true,"mask-top":true,"copper-top":true,inner:true,core:true,"copper-bottom":true,"mask-bottom":true,"silk-bottom":true}});
+ const [stack,setStack]=useState<StackConfig>({count:2,exploded:false,visible:{"silk-top":true,"mask-top":true,"copper-top":true,inner:true,core:true,"copper-bottom":true,"mask-bottom":true,"silk-bottom":true},innerLayers:[true,true,true,true,true,true]});
  const storageKey="vex-v7-design-"+encodeURIComponent(projectName);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);setDesign(raw?JSON.parse(raw) as Design:null);}catch{setDesign(null);}},[storageKey]);
 
@@ -53,7 +53,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   }
   const copperColors=["#d9a34f","#bd7c43","#c58a4b","#d3a35d","#b77c45","#d4a85f","#72b5ed","#6aa9d7"];
   for(let i=0;i<stack.count;i++){
-   const shown=i===0?stack.visible["copper-top"]:i===stack.count-1?stack.visible["copper-bottom"]:stack.visible.inner;
+   const shown=i===0?stack.visible["copper-top"]:i===stack.count-1?stack.visible["copper-bottom"]:stack.visible.inner&&stack.innerLayers[i-1];
    if(!shown)continue;
    const y=layerY(i);
    const foil=new THREE.Mesh(new THREE.BoxGeometry(width-.65,.18,height-.65),new THREE.MeshStandardMaterial({color:copperColors[i]||"#bd884c",metalness:.72,roughness:.27}));
@@ -84,7 +84,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   };
   const allTracks=data.traces||[];
   if(traces){
-   allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner;if(valid&&shown){const y=exploded?layerY(index)+(index===0?.18:index===stack.count-1?-.18:0):((stack.count-1)/2-index)*.13+(index===0?1.45:index===stack.count-1?-1.45:0);const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
+   allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner&&stack.innerLayers[index-1];if(valid&&shown){const y=exploded?layerY(index)+(index===0?.18:index===stack.count-1?-.18:0):((stack.count-1)/2-index)*.13+(index===0?1.45:index===stack.count-1?-1.45:0);const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
   }
   (data.vias||[]).forEach(v=>{
    const layerIndex=(name:Via["from"])=>name==="Top"?0:name==="Bottom"?stack.count-1:Number((name||"Top").replace("Inner",""));
