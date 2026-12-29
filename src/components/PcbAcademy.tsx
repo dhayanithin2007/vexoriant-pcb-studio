@@ -46,6 +46,8 @@ function SceneVisual({scene,index=0}:{scene:Scene;index?:number}){
  <text x="34" y="34" fill="#70f0d0" fontSize="13" letterSpacing="2">VEXORIANT · LESSON VISUAL</text></svg>;
 }
 export default function PcbAcademy({userId,userName,projectCount,supabase}:{userId:string|null;userName:string;projectCount:number;supabase:any}){
+ const academyScope=userId||"guest";
+ const progressKey=(kind:string)=>`vex-academy-${kind}-${academyScope}`;
  const [lessonId,setLessonId]=useState(lessons[0].id);
  const [phase,setPhase]=useState<"video"|"theory"|"quiz"|"feedback"|"complete">("video");
  const [sceneIndex,setSceneIndex]=useState(0);
@@ -71,8 +73,8 @@ export default function PcbAcademy({userId,userName,projectCount,supabase}:{user
  const sceneDuration=videoDuration/lesson.scenes.length;
  const progress=phase==="video"?Math.round((videoElapsed/videoDuration)*25):phase==="theory"?25+Math.round((4/4)*25):phase==="quiz"?50+Math.round((answer.length/3)*35):phase==="feedback"?95:100;
  const formatTime=(seconds:number)=>Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("vex-academy-done")||"[]");if(Array.isArray(saved))setDone(saved);const times=JSON.parse(localStorage.getItem("vex-academy-time")||"{}");if(times&&typeof times==="object")setElapsed(times);const watched=JSON.parse(localStorage.getItem("vex-academy-video")||"[]");if(Array.isArray(watched))setVideoWatched(watched);}catch{}},[]);
- useEffect(()=>{try{localStorage.setItem("vex-academy-done",JSON.stringify(done));localStorage.setItem("vex-academy-time",JSON.stringify(elapsed));localStorage.setItem("vex-academy-video",JSON.stringify(videoWatched));}catch{}},[done,elapsed,videoWatched]);
+ useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(progressKey("done"))||"[]");if(Array.isArray(saved))setDone(saved);const times=JSON.parse(localStorage.getItem(progressKey("time"))||"{}");if(times&&typeof times==="object")setElapsed(times);const watched=JSON.parse(localStorage.getItem(progressKey("video"))||"[]");if(Array.isArray(watched))setVideoWatched(watched);}catch{}},[]);
+ useEffect(()=>{try{localStorage.setItem(progressKey("done"),JSON.stringify(done));localStorage.setItem(progressKey("time"),JSON.stringify(elapsed));localStorage.setItem(progressKey("video"),JSON.stringify(videoWatched));}catch{}},[done,elapsed,videoWatched]);
  useEffect(()=>{const id=window.setInterval(()=>setElapsed(v=>({...v,[lessonId]:(v[lessonId]||0)+1})),1000);return()=>window.clearInterval(id);},[lessonId]);
  useEffect(()=>{if(!playing)return;const id=window.setInterval(()=>setVideoElapsed(v=>{const next=Math.min(videoDuration,v+playbackSpeed);setSceneIndex(Math.min(lesson.scenes.length-1,Math.floor(next/sceneDuration)));if(next>=videoDuration){setPlaying(false);setVideoWatched(old=>old.includes(lesson.id)?old:[...old,lesson.id]);}return next;}),1000);return()=>window.clearInterval(id);},[playing,lesson,videoDuration,sceneDuration,playbackSpeed]);
  useEffect(()=>()=>{if(typeof window!=="undefined"&&window.speechSynthesis)window.speechSynthesis.cancel();},[]);
