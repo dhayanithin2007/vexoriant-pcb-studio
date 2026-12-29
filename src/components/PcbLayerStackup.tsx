@@ -71,6 +71,6 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       const key = kind === "inner" ? `inner-${index}` : kind;
       return <button type="button" key={key} className={`vx-layer-row ${visible[kind] ? "" : "is-off"}`} onClick={() => setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={visible[kind]}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${index}` : meta.label}</strong><small>{meta.detail}</small></span>{visible[kind] ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
     })}</div>
-    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Visibility updates the 3D preview; inner-layer routing and fabrication outputs are not yet implemented.</p>
+    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Visibility updates the 3D preview, including routed inner copper traces. Manufacturing outputs and electrical validation are not yet implemented.</p>
   </section>;
 }
