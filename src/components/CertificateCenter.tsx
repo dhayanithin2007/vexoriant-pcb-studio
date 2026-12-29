@@ -80,23 +80,32 @@ export default function CertificateCenter({userId,userName,projectCount,courseCo
   const meaning=({O:"Excellent",A:"Very Good",B:"Good",C:"Satisfactory",D:"Pass",U:"Fail"} as Record<string,string>)[grade]||"Not graded";
   w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>VEXORIANT PCB Academy Certificate</title><style>
-  @page{size:16in 9in;margin:0}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff}
+  @page{size:16in 10.667in;margin:0}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#020b1b}
   body{font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .sheet{width:3840px;height:2160px;position:relative;overflow:hidden;background:#f7fbff;color:#102a43}
-  svg{position:absolute;inset:0;width:3840px;height:2160px}
-  .content{position:absolute;inset:0;text-align:center;padding:205px 300px 160px}
-  .brand{font-size:76px;letter-spacing:22px;font-weight:900;color:#102d4a;margin-top:5px}
-  .tag{font-size:25px;letter-spacing:9px;color:#46708a;margin-top:24px}
-  .title{font-size:100px;letter-spacing:13px;font-weight:800;margin:155px 0 35px;color:#173b5a}
-  .sub{font-size:39px;color:#5b7184;letter-spacing:4px}
-  .name{font-family:Georgia,serif;font-size:112px;font-style:italic;font-weight:bold;color:#102f50;margin:65px auto 50px;padding:0 180px 32px;display:table;border-bottom:4px solid #c69a3b}
-  .course{font-size:61px;font-weight:800;color:#087eaa;margin:48px 0 24px}
-  .desc{font-size:29px;color:#526a7e;letter-spacing:1px}.score{font-size:42px;color:#173b5a;margin:30px 0 8px;font-weight:800}.rank{font-size:34px;color:#087eaa;margin:8px 0 20px;font-weight:800}.legend{position:absolute;left:180px;right:180px;bottom:405px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:20px;color:#29445b}.legend span{white-space:nowrap}.legend b{color:#087eaa}
-  .meta{position:absolute;left:310px;right:310px;bottom:185px;display:flex;justify-content:space-between;text-align:left;border-top:3px solid #d8c38c;padding-top:42px;font-size:25px;color:#29445b}
-  .meta b{display:block;font-size:19px;letter-spacing:5px;color:#73869a;margin-bottom:14px}
-  .seal{position:absolute;right:310px;top:245px;width:260px;height:260px;border:8px double #bd9132;border-radius:50%;display:grid;place-content:center;color:#9a7424;font-size:25px;font-weight:900;letter-spacing:4px;line-height:1.5}
-  .footer{position:absolute;bottom:92px;left:0;right:0;text-align:center;font-size:21px;letter-spacing:13px;color:#1485a4}
-  @media print{html,body{width:16in;height:9in}}
+  .sheet{width:3840px;height:2560px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#10294a 0%,#071a34 48%,#020a19 100%);color:#f7fbff}
+  .sheet:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 170px,rgba(0,116,255,.08) 172px 176px,transparent 178px 320px)}
+  .sheet:after{content:"";position:absolute;inset:35px;border:10px solid #e9bd48;box-shadow:inset 0 0 0 8px #071b35,inset 0 0 0 14px #0879dc;pointer-events:none}
+  svg{position:absolute;inset:0;width:3840px;height:2560px}
+  .content{position:absolute;inset:0;text-align:center;padding:125px 260px 120px;z-index:1}
+  .brand{position:absolute;left:210px;top:115px;display:flex;align-items:center;gap:45px;text-align:left;color:#f7fbff}
+  .brand-mark{width:300px;height:240px;display:grid;place-items:center}
+  .brand-copy{border-left:5px solid #e5edf8;padding-left:42px}
+  .brand-name{font-size:94px;letter-spacing:3px;font-weight:600}
+  .tag{font-size:31px;letter-spacing:1px;color:#d6e5f5;margin-top:14px}
+  .category{font-size:25px;letter-spacing:8px;text-align:center;margin-top:28px;color:#d6e5f5}
+  .title{font-size:112px;letter-spacing:7px;font-weight:900;margin:430px 0 30px;color:#f8fbff}
+  .sub{font-size:43px;color:#e5edf8;letter-spacing:5px}
+  .name{font-family:Georgia,serif;font-size:145px;font-style:italic;font-weight:bold;color:#fff;margin:70px auto 50px;padding:0 160px 30px;display:table;border-bottom:6px solid #dcb746;text-shadow:0 0 24px rgba(25,143,255,.5)}
+  .course{font-size:75px;font-weight:800;color:#20c2f3;margin:48px 0 24px}
+  .desc{font-size:35px;color:#edf5ff;letter-spacing:1px}
+  .rank{font-size:62px;color:#ffdb59;margin:65px auto 55px;font-weight:900;border:7px solid #168fe8;border-radius:45px;padding:35px 65px;max-width:1800px;background:rgba(2,14,34,.8);text-shadow:0 0 18px rgba(0,136,255,.5)}
+  .legend{position:absolute;left:160px;right:160px;bottom:385px;display:flex;justify-content:space-around;align-items:center;flex-wrap:nowrap;border:7px solid #e9bd48;border-radius:65px;padding:28px 18px;background:rgba(2,12,28,.9);font-size:31px;color:#f5f8ff}
+  .legend span{flex:1;text-align:center;white-space:nowrap;border-right:2px solid #d5b85d;padding:12px 8px}.legend span:last-child{border:0}.legend b{display:block;font-size:64px;color:#29bfff;margin-bottom:8px}
+  .meta{position:absolute;left:250px;right:250px;bottom:115px;display:flex;justify-content:space-between;align-items:center;text-align:center;border:0;padding-top:0;font-size:28px;color:#f7fbff;gap:25px}
+  .meta b{display:block;font-size:23px;letter-spacing:3px;color:#d5e7f8;margin-bottom:12px}
+  .seal{width:250px;height:250px;border:9px double #e9bd48;border-radius:50%;display:grid;place-content:center;color:#ffdc62;font-size:26px;font-weight:900;letter-spacing:3px;line-height:1.5;background:rgba(2,12,28,.8)}
+  .footer{position:absolute;bottom:55px;left:0;right:0;text-align:center;font-size:24px;letter-spacing:13px;color:#25bde9}
+  @media print{html,body{width:16in;height:10.667in}}
   </style></head><body><main class="sheet">
   <svg viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf3fa"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8cf87"/><stop offset=".5" stop-color="#b88a2c"/><stop offset="1" stop-color="#f2dfaa"/></linearGradient></defs>
@@ -105,7 +114,7 @@ export default function CertificateCenter({userId,userName,projectCount,courseCo
   <circle cx="1920" cy="1080" r="820" fill="none" stroke="#0b87a5" stroke-opacity=".045" stroke-width="5"/><circle cx="1920" cy="1080" r="730" fill="none" stroke="#c49a36" stroke-opacity=".07" stroke-width="3"/>
   <path d="M1820 1380l100-180 100 180-100-70z" fill="#0c8ca9" opacity=".08"/>
   </svg>
-  <div class="content"><div class="brand">VEXORIANT</div><div class="tag">BEYOND IMAGINATION. INTO INNOVATION. · PCB STUDIO</div><div class="seal">VEXORIANT<br>ACADEMY<br>✦ CERTIFIED ✦</div>
+  <div class="content"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vgrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00c9ff"/><stop offset=".55" stop-color="#2874ff"/><stop offset="1" stop-color="#bd4cff"/></linearGradient></defs><path d="M55 70 C105 18 185 25 250 55 C205 48 155 75 133 112 L205 190 L260 65 L310 70 L235 220 L190 240 L100 145 C60 110 38 90 55 70Z" fill="url(#vgrad)"/><path d="M45 105 C70 30 155 8 250 40" fill="none" stroke="#20b9ff" stroke-width="13" stroke-linecap="round"/><path d="M255 22l14 28 31 4-23 20 6 30-28-15-27 15 6-30-23-20 31-4z" fill="#36bfff"/></svg></div><div class="brand-copy"><div class="brand-name">VEXORIANT</div><div class="tag">Beyond Imagination. Into Innovation.</div><div class="category">GAMING • APPS • TECH</div></div></div><div class="tag">BEYOND IMAGINATION. INTO INNOVATION. · PCB STUDIO</div><div class="seal">VEXORIANT<br>ACADEMY<br>✦ CERTIFIED ✦</div>
   <h1 class="title">CERTIFICATE OF COMPLETION</h1><div class="sub">THIS CERTIFICATE IS PROUDLY PRESENTED TO</div><div class="name">${name}</div><div class="sub">FOR SUCCESSFULLY COMPLETING THE LEARNING PATHWAY</div><div class="course">PCB DESIGN FUNDAMENTALS</div><div class="desc">PCB Academy lessons · 10 assessed tasks · Design and layout learning pathway</div><div class="rank">ACHIEVEMENT RANK: ${esc(grade)} — ${esc(meaning)}</div><div class="legend"><span><b>O</b> Excellent (90–100%)</span><span><b>A</b> Very Good (80–89%)</span><span><b>B</b> Good (70–79%)</span><span><b>C</b> Satisfactory (60–69%)</span><span><b>D</b> Pass (50–59%)</span><span><b>U</b> Fail (0–49%)</span></div>
   <div class="meta"><div><b>DATE OF ISSUE</b>${esc(date)}</div><div><b>CERTIFICATE ID</b>${id}</div><div><b>ISSUED BY</b>VEXORIANT PCB Academy</div></div><div class="footer">LEARN · DESIGN · INNOVATE</div></div></main><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),500));</script></body></html>`);
   w.document.close();
