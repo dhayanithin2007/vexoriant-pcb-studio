@@ -202,3 +202,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* VEXORIANT multilayer PCB stackup */
+.vx-layer-stackup{margin:0 0 18px;padding:15px;border:1px solid rgba(119,190,167,.2);border-radius:14px;background:linear-gradient(145deg,rgba(14,35,43,.96),rgba(9,22,31,.96));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.vx-layer-stackup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.vx-layer-stackup-head h3{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:15px;color:#e6f5ef}
+.vx-layer-stackup-head>button{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid rgba(122,205,177,.28);border-radius:8px;background:#122d31;color:#bdebd9;font-size:11px;cursor:pointer}
+.vx-layer-count{display:grid;gap:6px;color:#9bbab0;font-size:11px}
+.vx-layer-count select{width:100%;padding:9px 10px;border:1px solid #31564f;border-radius:8px;background:#0b1b25;color:#e8f6ef}
+.vx-layer-stack-visual{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:16px 5px 13px;padding:10px 18px;perspective:500px}
+.vx-stack-slice{height:13px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);border-radius:3px;background:var(--slice-color);color:#10221e;font-size:8px;font-weight:800;letter-spacing:.08em;box-shadow:0 3px 7px rgba(0,0,0,.28);transform:translateZ(0);transition:transform .25s ease,opacity .2s ease,filter .2s ease}
+.vx-layer-stack-visual.is-exploded .vx-stack-slice{transform:translateY(calc(var(--slice-index)*1px)) rotateX(7deg);margin:2px 0;box-shadow:0 5px 9px rgba(0,0,0,.25)}
+.vx-stack-slice:nth-child(4n){height:8px}
+.vx-stack-slice.is-hidden{opacity:.12;filter:grayscale(1)}
+.vx-layer-list{display:grid;gap:5px;max-height:260px;overflow:auto;padding-right:2px}
+.vx-layer-row{display:grid;grid-template-columns:11px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;padding:8px;border:1px solid rgba(122,170,157,.12);border-radius:8px;background:rgba(20,49,52,.58);color:#cce5da;text-align:left;cursor:pointer}
+.vx-layer-row:hover{border-color:rgba(117,220,183,.45);background:rgba(27,65,62,.7)}
+.vx-layer-row.is-off{opacity:.48}
+.vx-layer-swatch{width:10px;height:28px;border-radius:3px;box-shadow:0 0 8px rgba(255,255,255,.08)}
+.vx-layer-row strong,.vx-layer-row small{display:block}
+.vx-layer-row strong{font-size:11px;font-weight:650}
+.vx-layer-row small{margin-top:3px;color:#85a99d;font-size:9px;line-height:1.35}
+.vx-layer-note{display:flex;align-items:flex-start;gap:6px;margin:12px 0 0;color:#7f9f96;font-size:10px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.vx-stack-slice,.vx-layer-row{transition:none}}
