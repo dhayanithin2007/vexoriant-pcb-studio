@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Layers3, MoveVertical, RotateCcw } from "lucide-react";
 
-type Props = { projectName: string; initialLayers?: number; onConfigChange?: (config: { count: number; exploded: boolean; visible: Record<LayerKind, boolean> }) => void };
+type Props = { projectName: string; initialLayers?: number; onConfigChange?: (config: { count: number; exploded: boolean; visible: Record<LayerKind, boolean>; innerLayers: boolean[] }) => void };
 type LayerKind = "silk-top" | "mask-top" | "copper-top" | "inner" | "core" | "copper-bottom" | "mask-bottom" | "silk-bottom";
 
 const layerMeta: Record<LayerKind, { label: string; short: string; color: string; detail: string }> = {
@@ -21,6 +21,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
   const storageKey = "vex-v7-design-" + encodeURIComponent(projectName);
   const [count, setCount] = useState(Math.max(2, Math.min(8, initialLayers)));
   const [exploded, setExploded] = useState(true);
+  const [innerLayers, setInnerLayers] = useState<boolean[]>([true, true, true, true, true, true]);
   const [visible, setVisible] = useState<Record<LayerKind, boolean>>({
     "silk-top": true, "mask-top": true, "copper-top": true, inner: true, core: true,
     "copper-bottom": true, "mask-bottom": true, "silk-bottom": true,
@@ -36,7 +37,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
     } catch { /* keep the safe default */ }
   }, [storageKey]);
 
-  useEffect(() => { onConfigChange?.({ count, exploded, visible }); }, [count, exploded, visible, onConfigChange]);
+  useEffect(() => { onConfigChange?.({ count, exploded, visible, innerLayers }); }, [count, exploded, visible, innerLayers, onConfigChange]);
 
   const layers = useMemo(() => {
     const innerCount = Math.max(0, count - 2);
@@ -63,14 +64,17 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       {layers.map((kind, index) => {
         const meta = layerMeta[kind];
         const key = kind === "inner" ? `inner-${index}` : kind;
-        return <div key={key} className={`vx-stack-slice ${visible[kind] ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
+        const shown = kind === "inner" ? visible.inner && innerLayers[index - 2] : visible[kind];
+        return <div key={key} className={`vx-stack-slice ${shown ? "" : "is-hidden"}`} style={{ "--slice-color": meta.color, "--slice-index": index } as React.CSSProperties} title={meta.detail}><span>{meta.short}</span></div>;
       })}
     </div>
     <div className="vx-layer-list">{layers.map((kind, index) => {
       const meta = layerMeta[kind];
       const key = kind === "inner" ? `inner-${index}` : kind;
-      return <button type="button" key={key} className={`vx-layer-row ${visible[kind] ? "" : "is-off"}`} onClick={() => setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={visible[kind]}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${index}` : meta.label}</strong><small>{meta.detail}</small></span>{visible[kind] ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
+      const innerIndex = index - 2;
+      const shown = kind === "inner" ? visible.inner && innerLayers[innerIndex] : visible[kind];
+      return <button type="button" key={key} className={`vx-layer-row ${shown ? "" : "is-off"}`} onClick={() => kind === "inner" ? setInnerLayers(v => v.map((value, i) => i === innerIndex ? !value : value)) : setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={shown}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${innerIndex + 1}` : meta.label}</strong><small>{meta.detail}</small></span>{shown ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
     })}</div>
-    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Layer visibility controls the corresponding 3D copper, dielectric, mask and silkscreen geometry; inner copper visibility applies to all internal copper layers. Via barrels span the selected stackup layers in exploded view. Manufacturing outputs and electrical validation are not yet implemented.</p>
+    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Layer visibility controls the corresponding 3D copper, dielectric, mask and silkscreen geometry; each internal copper layer has an independent visibility control. Via barrels span the selected stackup layers in exploded view. Manufacturing outputs and electrical validation are not yet implemented.</p>
   </section>;
 }
