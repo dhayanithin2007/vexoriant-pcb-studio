@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Layers3, MoveVertical, RotateCcw } from "lucide-react";
 
-type Props = { projectName: string; initialLayers?: number; onConfigChange?: (config: { count: number; exploded: boolean; visible: Record<LayerKind, boolean>; innerLayers: boolean[] }) => void };
+type Props = { projectName: string; initialLayers?: number; onConfigChange?: (config: { count: number; exploded: boolean; visible: Record<LayerKind, boolean>; innerLayers: boolean[]; copperThickness: number; dielectricThickness: number }) => void };
 type LayerKind = "silk-top" | "mask-top" | "copper-top" | "inner" | "core" | "copper-bottom" | "mask-bottom" | "silk-bottom";
 
 const layerMeta: Record<LayerKind, { label: string; short: string; color: string; detail: string }> = {
@@ -22,6 +22,8 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
   const [count, setCount] = useState(Math.max(2, Math.min(8, initialLayers)));
   const [exploded, setExploded] = useState(true);
   const [innerLayers, setInnerLayers] = useState<boolean[]>([true, true, true, true, true, true]);
+  const [copperThickness, setCopperThickness] = useState(0.035);
+  const [dielectricThickness, setDielectricThickness] = useState(1.6);
   const [visible, setVisible] = useState<Record<LayerKind, boolean>>({
     "silk-top": true, "mask-top": true, "copper-top": true, inner: true, core: true,
     "copper-bottom": true, "mask-bottom": true, "silk-bottom": true,
@@ -34,10 +36,12 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       const saved = JSON.parse(raw);
       const savedCount = Number(saved?.board?.layers);
       if (savedCount >= 2 && savedCount <= 8) setCount(savedCount);
+      if ([0.018, 0.035, 0.07, 0.105].includes(Number(saved?.stackup?.copperThickness))) setCopperThickness(Number(saved.stackup.copperThickness));
+      if ([0.8, 1, 1.2, 1.6, 2].includes(Number(saved?.stackup?.dielectricThickness))) setDielectricThickness(Number(saved.stackup.dielectricThickness));
     } catch { /* keep the safe default */ }
   }, [storageKey]);
 
-  useEffect(() => { onConfigChange?.({ count, exploded, visible, innerLayers }); }, [count, exploded, visible, innerLayers, onConfigChange]);
+  useEffect(() => { onConfigChange?.({ count, exploded, visible, innerLayers, copperThickness, dielectricThickness }); }, [count, exploded, visible, innerLayers, copperThickness, dielectricThickness, onConfigChange]);
 
   const layers = useMemo(() => {
     const innerCount = Math.max(0, count - 2);
@@ -46,6 +50,11 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
     stack.push("core", "copper-bottom", "mask-bottom", "silk-bottom");
     return stack;
   }, [count]);
+
+  function updateThickness(kind: "copperThickness" | "dielectricThickness", next: number) {
+    if (kind === "copperThickness") setCopperThickness(next); else setDielectricThickness(next);
+    try { const current = JSON.parse(localStorage.getItem(storageKey) || "{}"); const updated = { ...current, project: current.project || projectName, stackup: { ...(current.stackup || {}), [kind]: next } }; localStorage.setItem(storageKey, JSON.stringify(updated)); window.dispatchEvent(new CustomEvent("vexoriant:design-updated", { detail: { design: updated } })); } catch { /* preview remains interactive */ }
+  }
 
   function updateCount(next: number) {
     setCount(next);
@@ -60,6 +69,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
   return <section className="vx-layer-stackup" aria-label="PCB layer stackup manager">
     <div className="vx-layer-stackup-head"><div><span className="eyebrow">PCB CONSTRUCTION</span><h3><Layers3 size={16}/> Layer stackup</h3></div><button type="button" onClick={() => setExploded(v => !v)} aria-pressed={exploded}><MoveVertical size={14}/>{exploded ? "Assemble" : "Explode"}</button></div>
     <label className="vx-layer-count">Copper layer count<select value={count} onChange={e => updateCount(Number(e.target.value))}>{[2,4,6,8].map(n => <option key={n} value={n}>{n}-layer board</option>)}</select></label>
+    <div className="vx-stackup-thickness"><label>Copper thickness<select value={copperThickness} onChange={e => updateThickness("copperThickness", Number(e.target.value))}><option value={0.018}>18 µm (½ oz)</option><option value={0.035}>35 µm (1 oz)</option><option value={0.07}>70 µm (2 oz)</option><option value={0.105}>105 µm (3 oz)</option></select></label><label>Dielectric core<select value={dielectricThickness} onChange={e => updateThickness("dielectricThickness", Number(e.target.value))}><option value={0.8}>0.8 mm</option><option value={1}>1.0 mm</option><option value={1.2}>1.2 mm</option><option value={1.6}>1.6 mm</option><option value={2}>2.0 mm</option></select></label></div>
     <div className={`vx-layer-stack-visual ${exploded ? "is-exploded" : "is-assembled"}`} role="img" aria-label={`${count}-layer PCB stackup cross-section`}>
       {layers.map((kind, index) => {
         const meta = layerMeta[kind];
@@ -75,6 +85,6 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       const shown = kind === "inner" ? visible.inner && innerLayers[innerIndex] : visible[kind];
       return <button type="button" key={key} className={`vx-layer-row ${shown ? "" : "is-off"}`} onClick={() => kind === "inner" ? setInnerLayers(v => v.map((value, i) => i === innerIndex ? !value : value)) : setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={shown}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${innerIndex + 1}` : meta.label}</strong><small>{meta.detail}</small></span>{shown ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
     })}</div>
-    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Layer visibility controls the corresponding 3D copper, dielectric, mask and silkscreen geometry; each internal copper layer has an independent visibility control. Via barrels span the selected stackup layers in exploded view. Manufacturing outputs and electrical validation are not yet implemented.</p>
+    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection and nominal copper/dielectric thickness are saved with this project. Thickness settings update the 3D preview geometry. Layer visibility controls the corresponding 3D copper, dielectric, mask and silkscreen geometry; each internal copper layer has an independent visibility control. Via barrels span the selected stackup layers in exploded view. Manufacturing outputs and electrical validation are not yet implemented.</p>
   </section>;
 }
