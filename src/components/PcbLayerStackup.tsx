@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Layers3, MoveVertical, RotateCcw } from "lucide-react";
 
-type Props = { projectName: string; initialLayers?: number };
+type Props = { projectName: string; initialLayers?: number; onConfigChange?: (config: { count: number; exploded: boolean; visible: Record<LayerKind, boolean> }) => void };
 type LayerKind = "silk-top" | "mask-top" | "copper-top" | "inner" | "core" | "copper-bottom" | "mask-bottom" | "silk-bottom";
 
 const layerMeta: Record<LayerKind, { label: string; short: string; color: string; detail: string }> = {
@@ -17,7 +17,7 @@ const layerMeta: Record<LayerKind, { label: string; short: string; color: string
   "silk-bottom": { label: "Bottom silkscreen", short: "B.Silk", color: "#dce8e2", detail: "Bottom-side reference markings" },
 };
 
-export default function PcbLayerStackup({ projectName, initialLayers = 2 }: Props) {
+export default function PcbLayerStackup({ projectName, initialLayers = 2, onConfigChange }: Props) {
   const storageKey = "vex-v7-design-" + encodeURIComponent(projectName);
   const [count, setCount] = useState(Math.max(2, Math.min(8, initialLayers)));
   const [exploded, setExploded] = useState(true);
@@ -35,6 +35,8 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2 }: Prop
       if (savedCount >= 2 && savedCount <= 8) setCount(savedCount);
     } catch { /* keep the safe default */ }
   }, [storageKey]);
+
+  useEffect(() => { onConfigChange?.({ count, exploded, visible }); }, [count, exploded, visible, onConfigChange]);
 
   const layers = useMemo(() => {
     const innerCount = Math.max(0, count - 2);
@@ -69,6 +71,6 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2 }: Prop
       const key = kind === "inner" ? `inner-${index}` : kind;
       return <button type="button" key={key} className={`vx-layer-row ${visible[kind] ? "" : "is-off"}`} onClick={() => setVisible(v => ({ ...v, [kind]: !v[kind] }))} aria-pressed={visible[kind]}><span className="vx-layer-swatch" style={{ background: meta.color }}/><span><strong>{kind === "inner" ? `Inner copper ${index}` : meta.label}</strong><small>{meta.detail}</small></span>{visible[kind] ? <Eye size={15}/> : <EyeOff size={15}/>}</button>;
     })}</div>
-    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Layer visibility here controls this stackup preview; inner-layer routing and fabrication outputs are not yet implemented.</p>
+    <p className="vx-layer-note"><RotateCcw size={13}/> Stackup selection is saved with this project. Visibility updates the 3D preview; inner-layer routing and fabrication outputs are not yet implemented.</p>
   </section>;
 }
