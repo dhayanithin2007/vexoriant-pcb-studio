@@ -34,6 +34,7 @@
 .layer-visibility-controls button{border:1px solid #31474b;border-radius:6px;background:#14242a;color:#8fa8a7;padding:6px 9px;font-size:9px;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .layer-visibility-controls button.layer-visible{border-color:#397c68;background:rgba(34,111,83,.2);color:#b5ead4}
 .layer-visibility-controls button.layer-hidden{opacity:.55;color:#9aa8a9}
+.layer-visibility-controls button.layer-locked{border-color:rgba(245,158,111,.55);background:rgba(137,61,39,.2);color:#ffc49c}.layer-visibility-controls button.layer-unlocked{color:#91aaa7}
 .layer-visibility-controls button:focus-visible{outline:2px solid #70e0bd;outline-offset:2px}
 @media(max-width:650px){.v3-config{align-items:stretch}.v3-config>label{flex:1;min-width:105px}.v3-config input,.v3-config select{width:100%}.layer-switch{margin-left:0;width:100%}.layer-legend label{margin-left:0}}
 
