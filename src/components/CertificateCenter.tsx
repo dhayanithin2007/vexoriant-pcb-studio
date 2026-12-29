@@ -36,13 +36,13 @@ export default function CertificateCenter({userId,userName,projectCount,courseCo
  useEffect(()=>{if(!supabase||!userId)return;let live=true;(async()=>{
   const [certRes,taskRes]=await Promise.all([
    supabase.from("course_certificates").select("certificate_id,issued_at,student_name,earned_marks,rank").eq("user_id",userId).eq("course_slug","pcb-design-foundations").maybeSingle(),
-   supabase.from("course_task_progress").select("task_slug,completed").eq("user_id",userId)
+   supabase.from("course_task_progress").select("task_slug,completed,earned_marks").eq("user_id",userId)
   ]);
   if(!live)return;
   if(certRes.data)setCertificate(certRes.data);
   if(certRes.error&&certRes.error.code!=="PGRST116")setMessage("Certificate records are not available. Please contact support.");
   if(taskRes.error)setMessage("Task progress storage is not ready. Please try again later.");
-  else setCompleted((taskRes.data||[]).filter((x:any)=>x.completed).map((x:any)=>x.task_slug));
+  else {const rows=taskRes.data||[];setCompleted(rows.filter((x:any)=>x.completed).map((x:any)=>x.task_slug));setBuildRatings(Object.fromEntries(rows.filter((x:any)=>x.completed&&String(x.task_slug)>="06").map((x:any)=>{const task=tasks.find(t=>t.id===x.task_slug);return [x.task_slug,String(task?.marks?Number(x.earned_marks||0)/task.marks:1)]})));}
  })();return()=>{live=false};},[supabase,userId]);
  async function toggleTask(task:Task){
   if(!userId||!supabase){setMessage("Sign in to save task progress.");return;}
