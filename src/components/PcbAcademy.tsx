@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import CertificateCenter from "@/components/CertificateCenter";
 import { BookOpen, CheckCircle2, ChevronRight, Pause, Play, RotateCcw, Volume2, GraduationCap, CircuitBoard, Zap, Clock3, MessageSquare, Video, Image as ImageIcon, Settings, Maximize2 } from "lucide-react";
 
 type Scene={title:string;caption:string;detail:string;visual:"board"|"schematic"|"routing"|"layers"};
@@ -44,7 +45,7 @@ function SceneVisual({scene,index=0}:{scene:Scene;index?:number}){
  {scene.visual==="routing"?<g><rect x="110" y="52" width="540" height="255" rx="22" fill="#123c36" stroke="#8edcc0" strokeWidth="4"/><rect x="122" y="64" width="516" height="231" rx="15" fill="url(#academyGrid)"/><rect x="160" y="128" width="90" height="70" rx="8" fill="#1b3038" stroke="#d7e9df" strokeWidth="3"/><rect x="510" y="128" width="90" height="70" rx="8" fill="#1b3038" stroke="#d7e9df" strokeWidth="3"/><text x="205" y="170" fill="#e3f1eb" textAnchor="middle" fontSize="17">U1</text><text x="555" y="170" fill="#e3f1eb" textAnchor="middle" fontSize="17">J1</text><path d={index%2===0?"M250 163 H510":"M250 163 H345 V235 H430 V163 H510"} fill="none" stroke="#e6b75e" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/><circle cx="250" cy="163" r="9" fill="#e6b75e"/><circle cx="510" cy="163" r="9" fill="#e6b75e"/></g>:null}
  <text x="34" y="34" fill="#70f0d0" fontSize="13" letterSpacing="2">VEXORIANT · LESSON VISUAL</text></svg>;
 }
-export default function PcbAcademy(){
+export default function PcbAcademy({userId,userName,projectCount,supabase}:{userId:string|null;userName:string;projectCount:number;supabase:any}){
  const [lessonId,setLessonId]=useState(lessons[0].id);
  const [phase,setPhase]=useState<"video"|"theory"|"quiz"|"feedback"|"complete">("video");
  const [sceneIndex,setSceneIndex]=useState(0);
@@ -126,6 +127,7 @@ export default function PcbAcademy(){
     {phase==="complete"&&<div className="academy-complete"><CheckCircle2 size={48}/><h2>Lesson completed!</h2><p>You finished the narrated lesson, studied the theory, answered all three questions correctly and submitted your feedback.</p><p><strong>Time spent:</strong> {formatTime(elapsed[lesson.id]||0)} · <strong>Target:</strong> {lesson.minutes} minutes</p>{activeIndex<lessons.length-1?<button className="primary-btn" onClick={nextLesson}>Unlock next lesson <ChevronRight size={17}/></button>:<p className="academy-correct">You completed the full PCB Academy course. Great work!</p>}</div>}
    </section>
   </div>
+  <CertificateCenter userId={userId} userName={userName} projectCount={projectCount} courseComplete={lessons.every(item=>done.includes(item.id))} supabase={supabase}/>
   <p className="academy-v7-disclaimer">Lesson progress and time spent are saved in this browser. The lesson targets are 6, 16, 34 and 46 minutes at 1x speed; faster playback shortens the timeline proportionally. This Academy is for learning; it does not validate electrical connections or replace professional ERC/DRC checks.</p>
  </div>;
 }
