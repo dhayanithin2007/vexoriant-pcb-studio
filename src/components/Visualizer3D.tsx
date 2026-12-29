@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Box, Eye, EyeOff, RotateCcw, Layers3, Cpu, Route, CircleDot } from "lucide-react";
 import * as THREE from "three";
+import PcbLayerStackup from "./PcbLayerStackup";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 type Part={id:number;kind:string;ref:string;value?:string;x:number;y:number;rotation:number};
@@ -96,7 +97,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   <div className="visualizer-head"><button className="secondary-btn" onClick={onBack}><ArrowLeft size={16}/> Back to workspace</button><div className="visualizer-title"><span className="eyebrow">LIVE PCB MODEL · 3D VIEW</span><h2>{design?.project||projectName}</h2></div><button className="secondary-btn" onClick={()=>setResetKey(v=>v+1)}><RotateCcw size={15}/> Reset view</button></div>
   <div className="visualizer-note"><Box size={16}/> This model is generated from your saved PCB editor design. Drag to orbit, scroll to zoom, and toggle the layers or components to inspect your actual layout.</div>
   <div className="visualizer-layout"><div className="visualizer-stage"><div className="visualizer-canvas" ref={host}/><div className="canvas-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
-   <aside className="visualizer-controls"><h3><Eye size={15}/> Display controls</h3>
+   <aside className="visualizer-controls"><PcbLayerStackup projectName={projectName} initialLayers={design?.board?.layers || 2}/><div className="visualizer-divider"/><h3><Eye size={15}/> Display controls</h3>
     <Toggle label="Top copper" detail="Gold routing" value={topCopper} onChange={setTopCopper}/><Toggle label="Bottom copper" detail="Blue routing" value={bottomCopper} onChange={setBottomCopper}/>
     <Toggle label="Components" detail="Your placed parts" value={components} onChange={setComponents}/><Toggle label="Copper traces" detail="Your routed tracks" value={traces} onChange={setTraces}/>
     <div className="visualizer-divider"/><div className="visualizer-stat"><Layers3 size={16}/><span>Board size</span><strong>{design?.board?.widthMm||100} × {design?.board?.heightMm||65} mm</strong></div>
