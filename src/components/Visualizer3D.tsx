@@ -10,6 +10,8 @@ type Track={id:number;x1:number;y1:number;x2:number;y2:number;layer:"Top"|"Botto
 type Via={id:number;x:number;y:number};
 type Wire={id:number;from:number;to:number;offsetX?:number;offsetY?:number};
 type Design={project?:string;board?:{widthMm?:number;heightMm?:number;layers?:number};components?:Part[];traces?:Track[];vias?:Via[];wires?:Wire[]};
+type LayerKind = "silk-top"|"mask-top"|"copper-top"|"inner"|"core"|"copper-bottom"|"mask-bottom"|"silk-bottom";
+type StackConfig={count:number;exploded:boolean;visible:Record<LayerKind,boolean>};
 type Props={projectName:string;onBack:()=>void};
 
 export default function Visualizer3D({projectName,onBack}:Props){
@@ -20,6 +22,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
  const [components,setComponents]=useState(true);
  const [traces,setTraces]=useState(true);
  const [resetKey,setResetKey]=useState(0);
+ const [stack,setStack]=useState<StackConfig>({count:2,exploded:false,visible:{"silk-top":true,"mask-top":true,"copper-top":true,inner:true,core:true,"copper-bottom":true,"mask-bottom":true,"silk-bottom":true}});
  const storageKey="vex-v7-design-"+encodeURIComponent(projectName);
  useEffect(()=>{try{const raw=localStorage.getItem(storageKey);setDesign(raw?JSON.parse(raw) as Design:null);}catch{setDesign(null);}},[storageKey]);
 
@@ -42,8 +45,23 @@ export default function Visualizer3D({projectName,onBack}:Props){
   scene.add(new THREE.AmbientLight(0xffffff,1.15));
   const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(width,height*2,height);key.castShadow=true;scene.add(key);
   const fill=new THREE.PointLight(0x65d9b4,Math.max(width,height)*1.2,Math.max(width,height)*5);fill.position.set(-width,height,-height);scene.add(fill);
-  const boardMat=new THREE.MeshStandardMaterial({color:"#17634f",roughness:.7,metalness:.12});
+  const exploded=stack.exploded;
+  const layerY=(i:number)=>exploded?(stack.count-1-i)*3.0-(stack.count-1)*1.5:((stack.count-1)/2-i)*.13;
+  const boardMat=new THREE.MeshStandardMaterial({color:"#174f43",roughness:.7,metalness:.1,transparent:exploded,opacity:exploded?.5:1});
   const board=new THREE.Mesh(new THREE.BoxGeometry(width,2.4,height),boardMat);board.receiveShadow=true;board.castShadow=true;scene.add(board);
+  const copperColors=["#d9a34f","#bd7c43","#c58a4b","#d3a35d","#b77c45","#d4a85f","#72b5ed","#6aa9d7"];
+  for(let i=0;i<stack.count;i++){
+   const shown=i===0?stack.visible["copper-top"]:i===stack.count-1?stack.visible["copper-bottom"]:stack.visible.inner;
+   if(!shown)continue;
+   const y=layerY(i);
+   const foil=new THREE.Mesh(new THREE.BoxGeometry(width-.65,.18,height-.65),new THREE.MeshStandardMaterial({color:copperColors[i]||"#bd884c",metalness:.72,roughness:.27}));
+   foil.position.y=y;scene.add(foil);
+   if(i===0&&stack.visible["mask-top"]){const mask=new THREE.Mesh(new THREE.BoxGeometry(width-.35,.045,height-.35),new THREE.MeshStandardMaterial({color:"#25835f",transparent:true,opacity:.35,roughness:.55}));mask.position.y=exploded?y+.28:1.36;scene.add(mask);}
+   if(i===stack.count-1&&stack.visible["mask-bottom"]){const mask=new THREE.Mesh(new THREE.BoxGeometry(width-.35,.045,height-.35),new THREE.MeshStandardMaterial({color:"#1e7358",transparent:true,opacity:.35,roughness:.55}));mask.position.y=exploded?y-.28:-1.36;scene.add(mask);}
+  }
+  if(stack.visible["silk-top"]){const silk=new THREE.Mesh(new THREE.BoxGeometry(width*.52,.035,.5),new THREE.MeshBasicMaterial({color:"#e7f3df"}));silk.position.set(0,exploded?layerY(0)+.55:1.43,-height*.3);scene.add(silk);}
+  if(stack.visible["silk-bottom"]){const silk=new THREE.Mesh(new THREE.BoxGeometry(width*.42,.035,.5),new THREE.MeshBasicMaterial({color:"#dce8e2"}));silk.position.set(0,exploded?layerY(stack.count-1)-.55:-1.43,height*.3);scene.add(silk);}
+  if(exploded){for(let i=0;i<stack.count-1;i++){const spacer=new THREE.Mesh(new THREE.BoxGeometry(width-.9,.12,height-.9),new THREE.MeshStandardMaterial({color:"#d6c6a1",transparent:true,opacity:.5}));spacer.position.y=(layerY(i)+layerY(i+1))/2;scene.add(spacer);}}
   const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width+.3,2.6,height+.3)),new THREE.LineBasicMaterial({color:"#a5e5ca"}));scene.add(edge);
   const grid=new THREE.GridHelper(Math.max(width,height),Math.max(10,Math.round(Math.max(width,height)/5)),0x4f9d85,0x347965);grid.position.y=1.22;
   const gridMats=Array.isArray(grid.material)?grid.material:[grid.material];gridMats.forEach(m=>{m.transparent=true;m.opacity=.13;});scene.add(grid);
@@ -64,7 +82,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   };
   const allTracks=data.traces||[];
   if(traces){
-   allTracks.forEach(t=>{if(t.layer==="Top"&&topCopper)addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),topMat,Math.max(.35,t.width*1.6),1.45);if(t.layer==="Bottom"&&bottomCopper)addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),bottomMat,Math.max(.35,t.width*1.6),-1.45);});
+   allTracks.forEach(t=>{if(t.layer==="Top"&&topCopper&&stack.visible["copper-top"])addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),topMat,Math.max(.35,t.width*1.6),exploded?layerY(0)+.18:1.45);if(t.layer==="Bottom"&&bottomCopper&&stack.visible["copper-bottom"])addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),bottomMat,Math.max(.35,t.width*1.6),exploded?layerY(stack.count-1)-.18:-1.45);});
   }
   (data.vias||[]).forEach(v=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.4,18),viaMat);mesh.position.set(mapX(v.x),0,mapZ(v.y));scene.add(mesh);});
   const partMap=new Map<number,Part>();
@@ -90,14 +108,14 @@ export default function Visualizer3D({projectName,onBack}:Props){
   const observer=new ResizeObserver(resize);observer.observe(root);
   let frame=0;const animate=()=>{frame=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
   return ()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();scene.traverse(obj=>{if(obj instanceof THREE.Mesh||obj instanceof THREE.LineSegments){obj.geometry.dispose();const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};
- },[design,topCopper,bottomCopper,components,traces,resetKey]);
+ },[design,topCopper,bottomCopper,components,traces,resetKey,stack]);
 
  const partCount=design?.components?.length||0,traceCount=design?.traces?.length||0,viaCount=design?.vias?.length||0;
  return <div className="visualizer-wrap">
   <div className="visualizer-head"><button className="secondary-btn" onClick={onBack}><ArrowLeft size={16}/> Back to workspace</button><div className="visualizer-title"><span className="eyebrow">LIVE PCB MODEL · 3D VIEW</span><h2>{design?.project||projectName}</h2></div><button className="secondary-btn" onClick={()=>setResetKey(v=>v+1)}><RotateCcw size={15}/> Reset view</button></div>
   <div className="visualizer-note"><Box size={16}/> This model is generated from your saved PCB editor design. Drag to orbit, scroll to zoom, and toggle the layers or components to inspect your actual layout.</div>
   <div className="visualizer-layout"><div className="visualizer-stage"><div className="visualizer-canvas" ref={host}/><div className="canvas-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
-   <aside className="visualizer-controls"><PcbLayerStackup projectName={projectName} initialLayers={design?.board?.layers || 2}/><div className="visualizer-divider"/><h3><Eye size={15}/> Display controls</h3>
+   <aside className="visualizer-controls"><PcbLayerStackup projectName={projectName} initialLayers={design?.board?.layers || 2} onConfigChange={setStack}/><div className="visualizer-divider"/><h3><Eye size={15}/> Display controls</h3>
     <Toggle label="Top copper" detail="Gold routing" value={topCopper} onChange={setTopCopper}/><Toggle label="Bottom copper" detail="Blue routing" value={bottomCopper} onChange={setBottomCopper}/>
     <Toggle label="Components" detail="Your placed parts" value={components} onChange={setComponents}/><Toggle label="Copper traces" detail="Your routed tracks" value={traces} onChange={setTraces}/>
     <div className="visualizer-divider"/><div className="visualizer-stat"><Layers3 size={16}/><span>Board size</span><strong>{design?.board?.widthMm||100} × {design?.board?.heightMm||65} mm</strong></div>
