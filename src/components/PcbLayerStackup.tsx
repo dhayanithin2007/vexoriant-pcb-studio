@@ -24,7 +24,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
   const [innerLayers, setInnerLayers] = useState<boolean[]>([true, true, true, true, true, true]);
   const [copperThickness, setCopperThickness] = useState(0.035);
   const [dielectricThickness, setDielectricThickness] = useState(1.6);
-  const [opacity, setOpacity] = useState({ top: 1, inner: 1, bottom: 1, core: 0.5 });
+  const [opacity, setOpacity] = useState({ top: 1, inner: 1, bottom: 1, core: 1 });
   const [visible, setVisible] = useState<Record<LayerKind, boolean>>({
     "silk-top": true, "mask-top": true, "copper-top": true, inner: true, core: true,
     "copper-bottom": true, "mask-bottom": true, "silk-bottom": true,
@@ -39,7 +39,7 @@ export default function PcbLayerStackup({ projectName, initialLayers = 2, onConf
       if (savedCount >= 2 && savedCount <= 8) setCount(savedCount);
       if ([0.018, 0.035, 0.07, 0.105].includes(Number(saved?.stackup?.copperThickness))) setCopperThickness(Number(saved.stackup.copperThickness));
       if ([0.8, 1, 1.2, 1.6, 2].includes(Number(saved?.stackup?.dielectricThickness))) setDielectricThickness(Number(saved.stackup.dielectricThickness));
-      if (saved?.stackup?.opacity) setOpacity({ top: Number(saved.stackup.opacity.top ?? 1), inner: Number(saved.stackup.opacity.inner ?? 1), bottom: Number(saved.stackup.opacity.bottom ?? 1), core: Number(saved.stackup.opacity.core ?? .5) });
+      if (saved?.stackup?.opacity) setOpacity({ top: Number(saved.stackup.opacity.top ?? 1), inner: Number(saved.stackup.opacity.inner ?? 1), bottom: Number(saved.stackup.opacity.bottom ?? 1), core: Number(saved.stackup.opacity.core ?? 1) });
     } catch { /* keep the safe default */ }
   }, [storageKey]);
 
