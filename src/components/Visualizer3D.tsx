@@ -7,7 +7,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 type Part={id:number;kind:string;ref:string;value?:string;x:number;y:number;rotation:number};
 type Track={id:number;x1:number;y1:number;x2:number;y2:number;layer:"Top"|"Inner1"|"Inner2"|"Inner3"|"Inner4"|"Inner5"|"Inner6"|"Bottom";width:number};
-type Via={id:number;x:number;y:number};
+type Via={id:number;x:number;y:number;from?:"Top"|"Inner1"|"Inner2"|"Inner3"|"Inner4"|"Inner5"|"Inner6"|"Bottom";to?:"Top"|"Inner1"|"Inner2"|"Inner3"|"Inner4"|"Inner5"|"Inner6"|"Bottom"};
 type Wire={id:number;from:number;to:number;offsetX?:number;offsetY?:number};
 type Design={project?:string;board?:{widthMm?:number;heightMm?:number;layers?:number};components?:Part[];traces?:Track[];vias?:Via[];wires?:Wire[]};
 type LayerKind = "silk-top"|"mask-top"|"copper-top"|"inner"|"core"|"copper-bottom"|"mask-bottom"|"silk-bottom";
@@ -47,8 +47,10 @@ export default function Visualizer3D({projectName,onBack}:Props){
   const fill=new THREE.PointLight(0x65d9b4,Math.max(width,height)*1.2,Math.max(width,height)*5);fill.position.set(-width,height,-height);scene.add(fill);
   const exploded=stack.exploded;
   const layerY=(i:number)=>exploded?(stack.count-1-i)*3.0-(stack.count-1)*1.5:((stack.count-1)/2-i)*.13;
-  const boardMat=new THREE.MeshStandardMaterial({color:"#174f43",roughness:.7,metalness:.1,transparent:exploded,opacity:exploded?.5:1});
-  const board=new THREE.Mesh(new THREE.BoxGeometry(width,2.4,height),boardMat);board.receiveShadow=true;board.castShadow=true;scene.add(board);
+  if(stack.visible.core){
+   const boardMat=new THREE.MeshStandardMaterial({color:"#174f43",roughness:.7,metalness:.1,transparent:exploded,opacity:exploded?.5:1});
+   const board=new THREE.Mesh(new THREE.BoxGeometry(width,2.4,height),boardMat);board.receiveShadow=true;board.castShadow=true;scene.add(board);
+  }
   const copperColors=["#d9a34f","#bd7c43","#c58a4b","#d3a35d","#b77c45","#d4a85f","#72b5ed","#6aa9d7"];
   for(let i=0;i<stack.count;i++){
    const shown=i===0?stack.visible["copper-top"]:i===stack.count-1?stack.visible["copper-bottom"]:stack.visible.inner;
@@ -62,7 +64,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   if(stack.visible["silk-top"]){const silk=new THREE.Mesh(new THREE.BoxGeometry(width*.52,.035,.5),new THREE.MeshBasicMaterial({color:"#e7f3df"}));silk.position.set(0,exploded?layerY(0)+.55:1.43,-height*.3);scene.add(silk);}
   if(stack.visible["silk-bottom"]){const silk=new THREE.Mesh(new THREE.BoxGeometry(width*.42,.035,.5),new THREE.MeshBasicMaterial({color:"#dce8e2"}));silk.position.set(0,exploded?layerY(stack.count-1)-.55:-1.43,height*.3);scene.add(silk);}
   if(exploded){for(let i=0;i<stack.count-1;i++){const spacer=new THREE.Mesh(new THREE.BoxGeometry(width-.9,.12,height-.9),new THREE.MeshStandardMaterial({color:"#d6c6a1",transparent:true,opacity:.5}));spacer.position.y=(layerY(i)+layerY(i+1))/2;scene.add(spacer);}}
-  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width+.3,2.6,height+.3)),new THREE.LineBasicMaterial({color:"#a5e5ca"}));scene.add(edge);
+  if(stack.visible.core){const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(width+.3,2.6,height+.3)),new THREE.LineBasicMaterial({color:"#a5e5ca"}));scene.add(edge);}
   const grid=new THREE.GridHelper(Math.max(width,height),Math.max(10,Math.round(Math.max(width,height)/5)),0x4f9d85,0x347965);grid.position.y=1.22;
   const gridMats=Array.isArray(grid.material)?grid.material:[grid.material];gridMats.forEach(m=>{m.transparent=true;m.opacity=.13;});scene.add(grid);
   const gold=new THREE.MeshStandardMaterial({color:"#e7bd69",metalness:.72,roughness:.3});
@@ -84,7 +86,17 @@ export default function Visualizer3D({projectName,onBack}:Props){
   if(traces){
    allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner;if(valid&&shown){const y=exploded?layerY(index)+(index===0?.18:index===stack.count-1?-.18:0):((stack.count-1)/2-index)*.13+(index===0?1.45:index===stack.count-1?-1.45:0);const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
   }
-  (data.vias||[]).forEach(v=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.4,18),viaMat);mesh.position.set(mapX(v.x),0,mapZ(v.y));scene.add(mesh);});
+  (data.vias||[]).forEach(v=>{
+   const layerIndex=(name:Via["from"])=>name==="Top"?0:name==="Bottom"?stack.count-1:Number((name||"Top").replace("Inner",""));
+   const fromIndex=Math.max(0,Math.min(stack.count-1,layerIndex(v.from)));
+   const toIndex=Math.max(0,Math.min(stack.count-1,layerIndex(v.to)));
+   const high=Math.max(fromIndex,toIndex),low=Math.min(fromIndex,toIndex);
+   const topY=exploded?layerY(low)+.18:1.45;
+   const bottomY=exploded?layerY(high)-.18:-1.45;
+   const span=Math.max(.35,topY-bottomY);
+   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,span,18),viaMat);
+   mesh.position.set(mapX(v.x),(topY+bottomY)/2,mapZ(v.y));scene.add(mesh);
+  });
   const partMap=new Map<number,Part>();
   (data.components||[]).forEach(p=>partMap.set(p.id,p));
   if(components){
