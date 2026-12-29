@@ -48,7 +48,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   const exploded=stack.exploded;
   const coreHeight=Math.max(1.2,stack.dielectricThickness*1.5);
   const foilHeight=Math.max(.08,stack.copperThickness*5.15);
-  const layerY=(i:number)=>exploded?(stack.count-1-i)*3.0-(stack.count-1)*1.5:((stack.count-1)/2-i)*.13;
+  const layerY=(i:number)=>exploded?(stack.count-1-i)*3.0-(stack.count-1)*1.5:i===0?coreHeight/2+foilHeight/2:i===stack.count-1?-coreHeight/2-foilHeight/2:coreHeight/2-(coreHeight/(stack.count-1))*i;
   if(stack.visible.core){
    const boardMat=new THREE.MeshStandardMaterial({color:"#174f43",roughness:.7,metalness:.1,transparent:exploded,opacity:exploded?.5:1});
    const board=new THREE.Mesh(new THREE.BoxGeometry(width,coreHeight,height),boardMat);board.receiveShadow=true;board.castShadow=true;scene.add(board);
@@ -86,7 +86,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   };
   const allTracks=data.traces||[];
   if(traces){
-   allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner&&stack.innerLayers[index-1];if(valid&&shown){const y=exploded?layerY(index)+(index===0?foilHeight:index===stack.count-1?-foilHeight:0):((stack.count-1)/2-index)*.13+(index===0?coreHeight/2+foilHeight:index===stack.count-1?-coreHeight/2-foilHeight:0);const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
+   allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner&&stack.innerLayers[index-1];if(valid&&shown){const y=layerY(index)+(exploded?(index===0?foilHeight:index===stack.count-1?-foilHeight:0):(index===0?foilHeight*.6:index===stack.count-1?-foilHeight*.6:0));const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
   }
   (data.vias||[]).forEach(v=>{
    const layerIndex=(name:Via["from"])=>name==="Top"?0:name==="Bottom"?stack.count-1:Number((name||"Top").replace("Inner",""));
