@@ -6,7 +6,7 @@ import PcbLayerStackup from "./PcbLayerStackup";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 type Part={id:number;kind:string;ref:string;value?:string;x:number;y:number;rotation:number};
-type Track={id:number;x1:number;y1:number;x2:number;y2:number;layer:"Top"|"Bottom";width:number};
+type Track={id:number;x1:number;y1:number;x2:number;y2:number;layer:"Top"|"Inner1"|"Inner2"|"Inner3"|"Inner4"|"Inner5"|"Inner6"|"Bottom";width:number};
 type Via={id:number;x:number;y:number};
 type Wire={id:number;from:number;to:number;offsetX?:number;offsetY?:number};
 type Design={project?:string;board?:{widthMm?:number;heightMm?:number;layers?:number};components?:Part[];traces?:Track[];vias?:Via[];wires?:Wire[]};
@@ -82,7 +82,7 @@ export default function Visualizer3D({projectName,onBack}:Props){
   };
   const allTracks=data.traces||[];
   if(traces){
-   allTracks.forEach(t=>{if(t.layer==="Top"&&topCopper&&stack.visible["copper-top"])addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),topMat,Math.max(.35,t.width*1.6),exploded?layerY(0)+.18:1.45);if(t.layer==="Bottom"&&bottomCopper&&stack.visible["copper-bottom"])addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),bottomMat,Math.max(.35,t.width*1.6),exploded?layerY(stack.count-1)-.18:-1.45);});
+   allTracks.forEach(t=>{const index=t.layer==="Top"?0:t.layer==="Bottom"?stack.count-1:Number(t.layer.replace("Inner",""));const valid=index>=0&&index<stack.count;const shown=t.layer==="Top"?topCopper&&stack.visible["copper-top"]:t.layer==="Bottom"?bottomCopper&&stack.visible["copper-bottom"]:stack.visible.inner;if(valid&&shown){const y=exploded?layerY(index)+(index===0?.18:index===stack.count-1?-.18:0):((stack.count-1)/2-index)*.13+(index===0?1.45:index===stack.count-1?-1.45:0);const material=t.layer==="Top"?topMat:t.layer==="Bottom"?bottomMat:new THREE.MeshStandardMaterial({color:"#c58bdf",metalness:.6,roughness:.32});addTrace(mapX(t.x1),mapZ(t.y1),mapX(t.x2),mapZ(t.y2),material,Math.max(.35,t.width*1.6),y);}});
   }
   (data.vias||[]).forEach(v=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.4,18),viaMat);mesh.position.set(mapX(v.x),0,mapZ(v.y));scene.add(mesh);});
   const partMap=new Map<number,Part>();
