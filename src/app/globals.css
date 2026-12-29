@@ -222,6 +222,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { 
 .vx-layer-stack-visual.is-exploded .vx-stack-slice{transform:translateY(calc(var(--slice-index)*1px)) rotateX(7deg);margin:2px 0;box-shadow:0 5px 9px rgba(0,0,0,.25)}
 .vx-stack-slice:nth-child(4n){height:8px}
 .vx-stack-slice.is-hidden{opacity:.12;filter:grayscale(1)}
+.vx-layer-opacity{display:grid;gap:7px;margin:8px 0 12px;padding:9px;border:1px solid rgba(112,240,208,.12);border-radius:8px;background:rgba(9,20,29,.55)}.vx-layer-opacity label{display:grid;grid-template-columns:82px minmax(40px,1fr) 32px;align-items:center;gap:7px;color:#93aaa9;font-size:9px}.vx-layer-opacity input{width:100%;accent-color:#70f0d0}.vx-layer-opacity output{text-align:right;color:#bcebdc;font:9px 'DM Mono'}
 .vx-stackup-thickness{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.vx-stackup-thickness label{display:grid;gap:5px;color:#93aaa9;font-size:9px}.vx-stackup-thickness select{min-width:0;width:100%;border:1px solid #31474b;border-radius:6px;padding:8px 7px;background:#15252c;color:#d8e9e4;font-size:9px}.vx-stackup-thickness select:focus-visible{outline:2px solid #70e0bd;outline-offset:2px}
 .vx-layer-list{display:grid;gap:5px;max-height:260px;overflow:auto;padding-right:2px}
 .vx-layer-row{display:grid;grid-template-columns:11px minmax(0,1fr) 16px;align-items:center;gap:9px;width:100%;padding:8px;border:1px solid rgba(122,170,157,.12);border-radius:8px;background:rgba(20,49,52,.58);color:#cce5da;text-align:left;cursor:pointer}
