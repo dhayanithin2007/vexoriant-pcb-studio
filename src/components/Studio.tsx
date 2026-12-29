@@ -12,6 +12,7 @@ const Visualizer3D = dynamic(() => import("@/components/Visualizer3D"), { loadin
 const ReleaseHub = dynamic(() => import("@/components/ReleaseHub"), { loading: EditorLoading });
 const PcbAcademy = dynamic(() => import("@/components/PcbAcademy"), { loading: EditorLoading });
 const CertificateCenter = dynamic(() => import("@/components/CertificateCenter"), { loading: EditorLoading });
+const EngineeringBench = dynamic(() => import("@/components/EngineeringBench"), { loading: EditorLoading });
 
 const initialProjects: Project[] = [
  {id:"p1",name:"Smart Energy Meter",type:"IoT · 2-layer PCB",updatedAt:"Edited today",status:"In progress"},
@@ -97,6 +98,7 @@ export default function Studio() {
    <button className="nav-item" onClick={()=>{if(!activeProject){createProject("New Circuit");setSection("Schematic Editor");}else setSection("Schematic Editor");setMobileNav(false);}}><Activity size={18}/>Schematic editor <span className="soon">NEW</span></button>
    <button className="nav-item" onClick={()=>{if(!activeProject){createProject("New PCB Project");}else setSection("Design Editor");setMobileNav(false);}}><CircuitBoard size={18}/>PCB layout <span className="soon">DESIGN</span></button>
    <button className="nav-item" onClick={()=>{if(!activeProject){createProject("New PCB Project");setSection("3D Visualizer");}else setSection("3D Visualizer");setMobileNav(false);}}><Box size={18}/>3D visualizer <span className="soon">3D</span></button>
+   <button className="nav-item" onClick={()=>{setSection("Engineering Bench");setMobileNav(false);}}><Activity size={18}/>Engineering Bench <span className="soon">CALC</span></button>
    <button className="nav-item" onClick={()=>{setSection("Project Tools");setMobileNav(false);}}><ShieldCheck size={18}/>Project tools <span className="soon">TOOLS</span></button>
    <div className="sidebar-bottom"><div className="sidebar-width-control"><label htmlFor="sidebar-width">Panel width <strong>{sidebarWidth}px</strong></label><input id="sidebar-width" type="range" min="180" max="320" step="5" value={sidebarWidth} onChange={e=>setSidebarWidth(Number(e.target.value))}/></div><div className="help-card"><div className="help-icon"><LifeBuoy size={17}/></div><strong>Need a hand?</strong><p>Explore the Academy to build your PCB skills.</p><button onClick={()=>setSection("PCB Academy")}>Explore lessons <ArrowUpRight size={14}/></button></div><div className="profile"><div className="avatar vex-mark">V</div><div><strong>{authUser?.email||"VEXORIANT User"}</strong><span>{authUser?"Authenticated account":"Local demo workspace"}</span></div><Settings2 size={17}/></div></div>
   </aside>
@@ -121,7 +123,7 @@ export default function Studio() {
     {section==="Design Editor"&&activeProject&&<DesignEditor key={activeProject.id} projectName={activeProject.name} onBack={()=>setSection("My Projects")} onOpen3D={()=>setSection("3D Visualizer")} onOpenSchematic={()=>setSection("Schematic Editor")}/>}
     {section==="Schematic Editor"&&<SchematicEditor projectName={activeProject?.name||"New Circuit"} onBack={()=>setSection("My Projects")} onOpenPCB={()=>setSection("Design Editor")} onOpen3D={()=>setSection("3D Visualizer")}/> }
     {section==="3D Visualizer"&&<Visualizer3D projectName={activeProject?.name||"New PCB Project"} onBack={()=>setSection("Design Editor")}/> }
-    {section==="Project Tools"&&<ReleaseHub/>}
+    {section==="Engineering Bench"&&<EngineeringBench/>}{section==="Project Tools"&&<ReleaseHub/>}
     <footer>© 2026 VEXORIANT · Beyond Imagination. Into Innovation. <span>PCB Studio · Workspace</span></footer>
    </div>
   </section>
